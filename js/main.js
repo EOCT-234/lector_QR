@@ -232,3 +232,59 @@ variables.forEach((item) => {
     });
   }
 });
+
+document.addEventListener("DOMContentLoaded", () => {
+  const disenoSelect = document.getElementById("diseno-select");
+  const camposDca = document.getElementById("campos-dca");
+  const camposDbca = document.getElementById("campos-dbca");
+
+  const repeticionInput = document.getElementById("repeticion-input");
+  const tratamientoDcaInput = document.getElementById("tratamiento-dca-input");
+  const tratamientoDbcaInput = document.getElementById("tratamiento-dbca-input");
+  const bloqueInput = document.getElementById("bloque-input");
+
+  function actualizarCamposDiseno() {
+    const esDbca = disenoSelect.value === "DBCA";
+
+    camposDca.style.display = esDbca ? "none" : "block";
+    camposDbca.style.display = esDbca ? "block" : "none";
+
+    // Ajustar validación HTML (required) solo en los campos visibles
+    repeticionInput.required = !esDbca;
+    tratamientoDcaInput.required = !esDbca;
+
+    tratamientoDbcaInput.required = esDbca;
+    bloqueInput.required = esDbca;
+  }
+
+  if (disenoSelect) {
+    disenoSelect.addEventListener("change", actualizarCamposDiseno);
+    actualizarCamposDiseno(); // Inicializa estado por defecto (DCA)
+  }
+
+  // En el listener submit de #evaluation-form, arma el payload así:
+  const evaluationForm = document.getElementById("evaluation-form");
+  if (evaluationForm) {
+    evaluationForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const diseno = disenoSelect.value;
+      const esDbca = diseno === "DBCA";
+
+      const payload = {
+        action: "guardarRegistro",
+        sheetUrl: document.getElementById("sheet-url").value.trim(),
+        accesion: document.getElementById("accesion-input").value.trim(),
+        diseno: diseno,
+        variable: document.getElementById("variable-select").value,
+        tratamiento: esDbca ? tratamientoDbcaInput.value.trim() : tratamientoDcaInput.value.trim(),
+        repeticion: esDbca ? "" : repeticionInput.value.trim(),
+        bloque: esDbca ? bloqueInput.value.trim() : "",
+        medicion: document.getElementById("medicion-input").value.trim()
+      };
+
+      // Llama a tu función existente en sheets.js que envía payload a Google Apps Script
+      await guardarRegistroEnSheet(payload);
+    });
+  }
+});
