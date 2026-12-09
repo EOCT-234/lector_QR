@@ -1,3 +1,6 @@
+/* =========================================
+   1. CONFIGURACIÓN GENERAL
+   ========================================= */
 * {
   box-sizing: border-box;
   margin: 0;
@@ -23,7 +26,7 @@ html, body {
 }
 
 /* =========================================
-1. ENCABEZADO FIJO SUPERIOR (ANCHO COMPLETO)
+   2. ENCABEZADO SUPERIOR
    ========================================= */
 .fixed-header {
   flex-shrink: 0;
@@ -41,7 +44,6 @@ html, body {
   padding: 12px 28px 0 28px;
 }
 
-/* Fila superior: Panpa a la izquierda | Logos institucionales arriba a la derecha */
 .header-top-row {
   display: flex;
   flex-direction: row;
@@ -73,6 +75,9 @@ html, body {
   letter-spacing: 0.3px;
 }
 
+/* =========================================
+   3. LOGOS INSTITUCIONALES
+   ========================================= */
 .header-partners {
   display: flex;
   flex-direction: row;
@@ -120,7 +125,9 @@ html, body {
   object-fit: contain;
 }
 
-/* Segunda fila del encabezado: casillas rectangulares pegadas a la izquierda */
+/* =========================================
+   4. PESTAÑAS PRINCIPALES
+   ========================================= */
 .main-nav {
   display: flex;
   justify-content: flex-start;
@@ -161,7 +168,7 @@ html, body {
 }
 
 /* =========================================
-2. ÁREA CENTRAL DESPLAZABLE (ANCHO COMPLETO)
+   5. CONTENEDOR CENTRAL
    ========================================= */
 .main-scroll {
   flex: 1;
@@ -191,7 +198,9 @@ html, body {
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
 }
 
-/* Vista de bienvenida (Inicio) */
+/* =========================================
+   6. PORTADA DE INICIO
+   ========================================= */
 .info-hero {
   text-align: center;
   padding-bottom: 20px;
@@ -226,7 +235,9 @@ html, body {
   line-height: 1.5;
 }
 
-/* Pasos 1, 2 y 3 en 3 columnas horizontales */
+/* =========================================
+   7. PASOS DE USO
+   ========================================= */
 .info-steps {
   margin-top: 24px;
   display: grid;
@@ -274,8 +285,7 @@ html, body {
 }
 
 /* =========================================
-3. DISTRIBUCIÓN VERTICAL EN TRABAJO
-   (1. Inicio | 2. Lector QR | 3. Google Sheets)
+   8. BLOQUES DE TRABAJO
    ========================================= */
 .work-grid {
   display: grid;
@@ -301,6 +311,119 @@ html, body {
   letter-spacing: 0.4px;
 }
 
+/* =========================================
+   9. ENLACE E ICONOS
+   ========================================= */
+.enlace-action-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.enlace-action-row input[type="text"] {
+  flex: 1;
+  height: 42px;
+}
+
+.icon-btn-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.icon-action-btn {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #f4f6f5;
+  color: #4a5550;
+  border: 1px solid #d5ded7;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  padding: 0;
+}
+
+.icon-action-btn svg {
+  width: 20px;
+  height: 20px;
+  display: block;
+}
+
+.icon-action-btn:hover {
+  background-color: #e8efe9;
+  border-color: #2d7738;
+  color: #2d7738;
+}
+
+.icon-action-btn:active {
+  transform: scale(0.96);
+}
+
+/* Etiqueta flotante (tooltip) al pasar el puntero */
+.icon-action-btn::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  background-color: #1f2937;
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 5px;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.18);
+  z-index: 999;
+}
+
+/* Flechita inferior de la etiqueta */
+.icon-action-btn::before {
+  content: "";
+  position: absolute;
+  bottom: calc(100% + 2px);
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  border: 5px solid transparent;
+  border-top-color: #1f2937;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+  z-index: 999;
+}
+
+.icon-action-btn:hover::after,
+.icon-action-btn:hover::before {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%) translateY(0);
+}
+
+.textarea-action-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+}
+
+.textarea-action-row textarea {
+  flex: 1;
+}
+
+/* =========================================
+   10. FORMULARIOS Y CAMPOS
+   ========================================= */
 h2 {
   font-size: 19px;
   color: #2d7738;
@@ -349,6 +472,9 @@ textarea {
   line-height: 1.45;
 }
 
+/* =========================================
+   11. BOTONES Y ESTADOS
+   ========================================= */
 .btn-primary,
 .btn-secondary {
   width: 100%;
@@ -382,7 +508,7 @@ textarea {
 .status-message.error { color: #c62828; }
 
 /* =========================================
-4. RESPONSIVE PARA CELULARES
+   12. ADAPTABILIDAD MÓVIL
    ========================================= */
 @media (max-width: 768px) {
   .header-inner {
