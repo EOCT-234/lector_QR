@@ -2,13 +2,13 @@
 <html lang="es">
 
 <!-- =========================================
-    1. CABECERA Y RECURSOS
-    ========================================= -->
+     1. CABECERA Y RECURSOS
+     ========================================= -->
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>Panpa</title>
-  <link rel="stylesheet" href="style.css?v=18">
+  <link rel="stylesheet" href="style.css?v=19">
   <script src="https://unpkg.com/html5-qrcode"></script>
 </head>
 
@@ -17,8 +17,8 @@
   <div class="app-shell">
 
     <!-- =========================================
-        2. ENCABEZADO SUPERIOR
-        ========================================= -->
+         2. ENCABEZADO SUPERIOR
+         ========================================= -->
     <header class="fixed-header">
       <div class="header-inner">
         <div class="header-top-row">
@@ -40,8 +40,8 @@
         </div>
 
         <!-- =========================================
-            3. PESTAÑAS PRINCIPALES
-            ========================================= -->
+             3. PESTAÑAS PRINCIPALES
+             ========================================= -->
         <nav class="main-nav">
           <button class="main-tab-btn active" data-section="section-info">Inicio</button>
           <button class="main-tab-btn" data-section="section-datos">Trabajo</button>
@@ -50,13 +50,13 @@
     </header>
 
     <!-- =========================================
-        4. CONTENEDOR CENTRAL
-        ========================================= -->
+         4. CONTENEDOR CENTRAL
+         ========================================= -->
     <main class="main-scroll">
 
       <!-- =========================================
-            5. VISTA DE INICIO
-            ========================================= -->
+           5. VISTA DE INICIO
+           ========================================= -->
       <section id="section-info" class="main-section active">
         <div class="container info-card">
           <div class="info-hero">
@@ -97,172 +97,195 @@
       </section>
 
       <!-- =========================================
-          6. VISTA DE TRABAJO
-            ========================================= -->
+           6. VISTA DE TRABAJO
+           ========================================= -->
       <section id="section-datos" class="main-section">
         <div class="work-grid">
 
           <!-- =========================================
-            7. BLOQUE INICIO Y VARIABLES
-            ========================================= -->
+               7. BLOQUE INICIO Y VARIABLES
+               ========================================= -->
           <div id="inicio-tab" class="container work-card">
-            <h2 class="work-card-title">1. Inicio y Variables</h2>
+            <button type="button" class="work-card-header" aria-expanded="true">
+              <span class="work-card-title">1. Inicio y Variables</span>
+              <svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
 
-            <div class="form-group">
-              <label for="nuevo-enlace">Nuevo enlace:</label>
-              <div class="enlace-action-row">
-                <input type="text" id="nuevo-enlace" readonly placeholder="El enlace aparecerá aquí..." />
+            <div class="work-card-body">
+              <div class="form-group">
+                <label for="nuevo-enlace">Nuevo enlace:</label>
+                <div class="enlace-action-row">
+                  <input type="text" id="nuevo-enlace" readonly placeholder="El enlace aparecerá aquí..." />
 
-                <div class="icon-btn-group">
-                  <!-- Icono Crear -->
-                  <button type="button" id="btn-crear-hoja" class="icon-action-btn" data-tooltip="Crear">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                      <line x1="12" y1="5" x2="12" y2="19"></line>
-                      <line x1="5" y1="12" x2="19" y2="12"></line>
-                    </svg>
-                  </button>
+                  <div class="icon-btn-group">
+                    <!-- Icono Crear -->
+                    <button type="button" id="btn-crear-hoja" class="icon-action-btn" data-tooltip="Crear">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                      </svg>
+                    </button>
 
-                  <!-- Icono Copiar -->
-                  <button type="button" id="btn-copiar-enlace" class="icon-action-btn" data-tooltip="Copiar">
+                    <!-- Icono Copiar -->
+                    <button type="button" id="btn-copiar-enlace" class="icon-action-btn" data-tooltip="Copiar">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                      </svg>
+                    </button>
+
+                    <!-- Icono Compartir -->
+                    <button type="button" id="btn-compartir-enlace" class="icon-action-btn" data-tooltip="Compartir">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="18" cy="5" r="3"></circle>
+                        <circle cx="6" cy="12" r="3"></circle>
+                        <circle cx="18" cy="19" r="3"></circle>
+                        <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                        <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Agregar variables -->
+              <div class="form-group">
+                <label for="variables-textarea">AGREGAR VARIABLES:</label>
+                <div class="textarea-action-row">
+                  <textarea id="variables-textarea" rows="5"
+                    placeholder="Altura de planta&#10;Diámetro de tallo&#10;Número de frutos&#10;Peso fresco"></textarea>
+
+                  <button type="button" id="btn-subir-variables" class="icon-action-btn" data-tooltip="Subir variables">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-                    </svg>
-                  </button>
-
-                  <!-- Icono Compartir -->
-                  <button type="button" id="btn-compartir-enlace" class="icon-action-btn" data-tooltip="Compartir">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <circle cx="18" cy="5" r="3"></circle>
-                      <circle cx="6" cy="12" r="3"></circle>
-                      <circle cx="18" cy="19" r="3"></circle>
-                      <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
-                      <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                      <polyline points="15 3 21 3 21 9"></polyline>
+                      <line x1="10" y1="14" x2="21" y2="3"></line>
                     </svg>
                   </button>
                 </div>
               </div>
-            </div>
-              <!-- Agregar variables -->
-            <div class="form-group">
-              <label for="variables-textarea">AGREGAR VARIABLES:</label>
-              <div class="textarea-action-row">
-                <textarea id="variables-textarea" rows="5"
-                  placeholder="Altura de planta&#10;Diámetro de tallo&#10;Número de frutos&#10;Peso fresco"></textarea>
 
-                <button type="button" id="btn-subir-variables" class="icon-action-btn" data-tooltip="Subir variables">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-                    <polyline points="15 3 21 3 21 9"></polyline>
-                    <line x1="10" y1="14" x2="21" y2="3"></line>
-                  </svg>
-                </button>
-              </div>
+              <div id="inicio-status" class="status-message" style="margin-top: 15px;"></div>
             </div>
-
-            <div id="inicio-status" class="status-message" style="margin-top: 15px;"></div>
+          </div>
 
           <!-- =========================================
                8. BLOQUE LECTOR QR
                ========================================= -->
           <div id="qr-tab" class="container work-card">
-            <h2 class="work-card-title">2. Lector QR</h2>
+            <button type="button" class="work-card-header" aria-expanded="true">
+              <span class="work-card-title">2. Lector QR</span>
+              <svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
 
-            <div class="form-group">
-              <label for="qr-result">Resultado del Escaneo (Accesión):</label>
-              <div class="enlace-action-row">
-                <input type="text" id="qr-result" readonly placeholder="El código escaneado aparecerá aquí..." />
+            <div class="work-card-body">
+              <div class="form-group">
+                <label for="qr-result">Resultado del Escaneo (Accesión):</label>
+                <div class="enlace-action-row">
+                  <input type="text" id="qr-result" readonly placeholder="El código escaneado aparecerá aquí..." />
 
-                <button type="button" id="btn-activar-qr" class="icon-action-btn" data-tooltip="Escanear QR">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="3" y="3" width="7" height="7"></rect>
-                    <rect x="14" y="3" width="7" height="7"></rect>
-                    <rect x="3" y="14" width="7" height="7"></rect>
-                    <line x1="14" y1="14" x2="14" y2="14.01"></line>
-                    <line x1="18" y1="14" x2="21" y2="14"></line>
-                    <line x1="14" y1="18" x2="17" y2="18"></line>
-                    <line x1="21" y1="18" x2="21" y2="21"></line>
-                    <line x1="17" y1="21" x2="21" y2="21"></line>
-                  </svg>
-                </button>
+                  <button type="button" id="btn-activar-qr" class="icon-action-btn" data-tooltip="Escanear QR">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="3" y="3" width="7" height="7"></rect>
+                      <rect x="14" y="3" width="7" height="7"></rect>
+                      <rect x="3" y="14" width="7" height="7"></rect>
+                      <line x1="14" y1="14" x2="14" y2="14.01"></line>
+                      <line x1="18" y1="14" x2="21" y2="14"></line>
+                      <line x1="14" y1="18" x2="17" y2="18"></line>
+                      <line x1="21" y1="18" x2="21" y2="21"></line>
+                      <line x1="17" y1="21" x2="21" y2="21"></line>
+                    </svg>
+                  </button>
+                </div>
               </div>
+
+              <div id="qr-reader" style="width: 100%; max-width: 420px; margin: 12px auto 0 auto;"></div>
+
+              <div id="qr-status" class="status-message"></div>
             </div>
-
-            <div id="qr-reader" style="width: 100%; max-width: 420px; margin: 12px auto 0 auto;"></div>
-
-            <div id="qr-status" class="status-message"></div>
           </div>
 
           <!-- =========================================
                9. BLOQUE GOOGLE SHEETS
                ========================================= -->
           <div id="sheets-tab" class="container work-card">
-            <h2 class="work-card-title">3. Registro en Google Sheets</h2>
+            <button type="button" class="work-card-header" aria-expanded="true">
+              <span class="work-card-title">3. Registro en Google Sheets</span>
+              <svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
 
-            <form id="evaluation-form">
-              <div class="form-group">
-                <label for="sheet-url">URL de Google Sheets:</label>
-                <input type="url" id="sheet-url" placeholder="https://docs.google.com/spreadsheets/d/..." required />
-                <button type="button" id="btn-cargar-variables" class="btn-secondary" style="margin-top: 8px;">CARGAR VARIABLES</button>
-              </div>
-
-              <div class="form-group">
-                <label for="accesion-input">Accesión:</label>
-                <input type="text" id="accesion-input" placeholder="Accesión o ID del QR" required />
-              </div>
-
-              <!-- Diseño Experimental -->
-              <div class="form-group">
-                <label for="diseno-select">Diseño Experimental:</label>
-                <select id="diseno-select" required>
-                  <option value="DCA" selected>DCA (Diseño Completamente al Azar)</option>
-                  <option value="DBCA">DBCA (Diseño de Bloques Completos al Azar)</option>
-                </select>
-              </div>
-
-              <div class="form-group">
-                <label for="variable-select">Variable:</label>
-                <select id="variable-select" required>
-                  <option value="">- Primero carga las variables -</option>
-                </select>
-              </div>
-
-              <!-- Campos DCA -->
-              <div id="campos-dca">
+            <div class="work-card-body">
+              <form id="evaluation-form">
                 <div class="form-group">
-                  <label for="repeticion-input">Repetición:</label>
-                  <input type="number" id="repeticion-input" min="1" value="1" required />
+                  <label for="sheet-url">URL de Google Sheets:</label>
+                  <input type="url" id="sheet-url" placeholder="https://docs.google.com/spreadsheets/d/..." required />
+                  <button type="button" id="btn-cargar-variables" class="btn-secondary" style="margin-top: 8px;">CARGAR VARIABLES</button>
                 </div>
 
                 <div class="form-group">
-                  <label for="tratamiento-dca-input">Tratamiento:</label>
-                  <input type="text" id="tratamiento-dca-input" placeholder="Ej. T1, Testigo, Dosis A" required />
+                  <label for="accesion-input">Accesión:</label>
+                  <input type="text" id="accesion-input" placeholder="Accesión o ID del QR" required />
                 </div>
-              </div>
 
-              <!-- Campos DBCA -->
-              <div id="campos-dbca" style="display: none;">
+                <!-- Diseño Experimental -->
                 <div class="form-group">
-                  <label for="tratamiento-dbca-input">Tratamiento:</label>
-                  <input type="text" id="tratamiento-dbca-input" placeholder="Ej. T1, Testigo, Dosis A" />
+                  <label for="diseno-select">Diseño Experimental:</label>
+                  <select id="diseno-select" required>
+                    <option value="DCA" selected>DCA (Diseño Completamente al Azar)</option>
+                    <option value="DBCA">DBCA (Diseño de Bloques Completos al Azar)</option>
+                  </select>
                 </div>
 
                 <div class="form-group">
-                  <label for="bloque-input">Bloque:</label>
-                  <input type="text" id="bloque-input" placeholder="Ej. B1, Bloque I, 1" />
+                  <label for="variable-select">Variable:</label>
+                  <select id="variable-select" required>
+                    <option value="">- Primero carga las variables -</option>
+                  </select>
                 </div>
-              </div>
 
-              <!-- Medición -->
-              <div class="form-group">
-                <label for="medicion-input">Medición:</label>
-                <input type="text" id="medicion-input" placeholder="Ingrese el valor medido" required />
-              </div>
+                <!-- Campos DCA -->
+                <div id="campos-dca">
+                  <div class="form-group">
+                    <label for="repeticion-input">Repetición:</label>
+                    <input type="number" id="repeticion-input" min="1" value="1" required />
+                  </div>
 
-              <button type="submit" id="btn-guardar-registro" class="btn-primary">GUARDAR REGISTRO</button>
-            </form>
+                  <div class="form-group">
+                    <label for="tratamiento-dca-input">Tratamiento:</label>
+                    <input type="text" id="tratamiento-dca-input" placeholder="Ej. T1, Testigo, Dosis A" required />
+                  </div>
+                </div>
 
-            <div id="sheets-status" class="status-message" style="margin-top: 15px;"></div>
+                <!-- Campos DBCA -->
+                <div id="campos-dbca" style="display: none;">
+                  <div class="form-group">
+                    <label for="tratamiento-dbca-input">Tratamiento:</label>
+                    <input type="text" id="tratamiento-dbca-input" placeholder="Ej. T1, Testigo, Dosis A" />
+                  </div>
+
+                  <div class="form-group">
+                    <label for="bloque-input">Bloque:</label>
+                    <input type="text" id="bloque-input" placeholder="Ej. B1, Bloque I, 1" />
+                  </div>
+                </div>
+
+                <!-- Medición -->
+                <div class="form-group">
+                  <label for="medicion-input">Medición:</label>
+                  <input type="text" id="medicion-input" placeholder="Ingrese el valor medido" required />
+                </div>
+
+                <button type="submit" id="btn-guardar-registro" class="btn-primary">GUARDAR REGISTRO</button>
+              </form>
+
+              <div id="sheets-status" class="status-message" style="margin-top: 15px;"></div>
+            </div>
           </div>
 
         </div>
@@ -272,8 +295,8 @@
   </div>
 
   <!-- =========================================
-      10. CONTROL DE PESTAÑAS Y COMPARTIR
-      ========================================= -->
+       10. CONTROL DE PESTAÑAS Y EVENTOS
+       ========================================= -->
   <script>
     document.addEventListener("DOMContentLoaded", () => {
       const mainTabBtns = document.querySelectorAll(".main-tab-btn");
@@ -301,6 +324,15 @@
         });
       }
 
+      // Control desplegable de los bloques 1, 2 y 3
+      document.querySelectorAll(".work-card-header").forEach(header => {
+        header.addEventListener("click", () => {
+          const card = header.closest(".work-card");
+          const isCollapsed = card.classList.toggle("collapsed");
+          header.setAttribute("aria-expanded", !isCollapsed);
+        });
+      });
+
       // Acción del botón Compartir
       const btnCompartir = document.getElementById("btn-compartir-enlace");
       if (btnCompartir) {
@@ -320,9 +352,8 @@
           }
         });
       }
-    });
 
-    // Acción del botón Activar Lector QR
+      // Acción del botón Activar Lector QR
       const btnActivarQr = document.getElementById("btn-activar-qr");
       const qrStatus = document.getElementById("qr-status");
       let html5QrCode = null;
@@ -330,7 +361,6 @@
 
       if (btnActivarQr) {
         btnActivarQr.addEventListener("click", async () => {
-          // Si ya está encendida, la apaga
           if (camaraActiva && html5QrCode) {
             await html5QrCode.stop();
             html5QrCode.clear();
@@ -356,7 +386,6 @@
               { facingMode: "environment" },
               { fps: 10, qrbox: { width: 220, height: 220 } },
               async (decodedText) => {
-                // Coloca el resultado en el campo QR y en Accesión de Google Sheets
                 document.getElementById("qr-result").value = decodedText;
                 const accesionInput = document.getElementById("accesion-input");
                 if (accesionInput) accesionInput.value = decodedText;
@@ -366,7 +395,6 @@
                   qrStatus.className = "status-message success";
                 }
 
-                // Detiene la cámara tras leer con éxito
                 await html5QrCode.stop();
                 html5QrCode.clear();
                 camaraActiva = false;
@@ -386,11 +414,12 @@
           }
         });
       }
+    });
   </script>
 
   <!-- =========================================
-    11. SCRIPTS DE APLICACIÓN
-    ========================================= -->
+       11. SCRIPTS DE APLICACIÓN
+       ========================================= -->
   <script src="js/sheets.js?v=4"></script>
   <script src="js/qrScanner.js"></script>
   <script src="js/main.js"></script>
