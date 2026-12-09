@@ -11,6 +11,7 @@ html, body {
   overflow: hidden;
   background-color: #f4f6f5;
   color: #333;
+  width: 100%;
 }
 
 .app-shell {
@@ -22,7 +23,7 @@ html, body {
 }
 
 /* =========================================
-   1. ENCABEZADO FIJO SUPERIOR
+1. ENCABEZADO FIJO SUPERIOR (ANCHO COMPLETO)
    ========================================= */
 .fixed-header {
   flex-shrink: 0;
@@ -34,74 +35,147 @@ html, body {
 }
 
 .header-inner {
-  max-width: 480px;
-  margin: 0 auto;
-  padding: 10px 14px 0 14px;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 12px 28px 0 28px;
+}
+
+/* Fila superior: Panpa a la izquierda | Logos institucionales arriba a la derecha */
+.header-top-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 16px;
+  padding-bottom: 10px;
 }
 
 .brand-top {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding-bottom: 6px;
+  justify-content: flex-start;
+  gap: 10px;
 }
 
 .app-logo {
-  width: 30px;
-  height: 30px;
+  width: 34px;
+  height: 34px;
   object-fit: contain;
   border-radius: 6px;
 }
 
 .app-title {
-  font-size: 19px;
+  font-size: 23px;
   font-weight: 800;
   color: #2d7738;
   letter-spacing: 0.3px;
 }
 
-/* Pestañas principales del encabezado: PanpaData | Datos */
+.header-partners {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+}
+
+.partners-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: #777;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+
+.partners-logos {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.partners-logos img.logo-untrm {
+  height: 42px;
+  width: auto;
+  object-fit: contain;
+}
+
+.partners-logos img.logo-indes {
+  height: 26px;
+  width: auto;
+  object-fit: contain;
+}
+
+.partners-logos img.logo-ceigras {
+  height: 34px;
+  width: auto;
+  object-fit: contain;
+}
+
+.partners-logos img.logo-lacites {
+  height: 42px;
+  width: auto;
+  object-fit: contain;
+}
+
+/* Segunda fila del encabezado: casillas rectangulares pegadas a la izquierda */
 .main-nav {
   display: flex;
-  border-top: 1px solid #f0f0f0;
+  justify-content: flex-start;
+  align-items: stretch;
+  gap: 0;                       /* Pegadas una al lado de la otra sin espacio */
+  width: 100%;
+  border-top: 1px solid #e5e7eb;
+  padding: 0;
 }
 
 .main-tab-btn {
-  flex: 1;
-  padding: 10px 6px;
-  background: transparent;
+  flex: 0 0 auto;
+  padding: 12px 26px;
+  background-color: #ffffff;
   border: none;
-  font-size: 14.5px;
-  font-weight: 800;
+  border-right: 1px solid #e5e7eb;  /* Borde derecho del mismo tono que la línea del encabezado */
+  border-bottom: 3px solid transparent;
+  border-radius: 0;                 /* Esquinas rectas tipo pestaña */
+  font-size: 13.5px;
+  font-weight: 700;
   color: #666;
   cursor: pointer;
-  border-bottom: 3px solid transparent;
   transition: all 0.2s ease;
   text-transform: uppercase;
   letter-spacing: 0.4px;
 }
 
-.main-tab-btn.active {
+.main-tab-btn:hover {
+  background-color: #f8faf8;
   color: #2d7738;
-  border-bottom-color: #2d7738;
+}
+
+.main-tab-btn.active {
+  background-color: #ffffff;
+  color: #2d7738;
+  font-weight: 800;
+  border-bottom-color: #2d7738;     /* Indicador verde inferior en la pestaña activa */
 }
 
 /* =========================================
-   2. ÁREA CENTRAL DESPLAZABLE
+2. ÁREA CENTRAL DESPLAZABLE (ANCHO COMPLETO)
    ========================================= */
 .main-scroll {
   flex: 1;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  padding: 14px 10px 24px 10px;
+  padding: 20px 28px 32px 28px;
+  width: 100%;
 }
 
 .main-section {
   display: none;
   width: 100%;
-  max-width: 480px;
-  margin: 0 auto;
+  max-width: 100%;
+  margin: 0;
 }
 
 .main-section.active {
@@ -111,16 +185,19 @@ html, body {
 .container {
   background: #ffffff;
   width: 100%;
-  padding: 20px;
+  max-width: 100%;
+  padding: 28px 32px;
   border-radius: 12px;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
 }
 
-/* Estilos de la vista de información (PanpaData) */
+/* Vista de bienvenida */
 .info-hero {
   text-align: center;
-  padding-bottom: 16px;
+  padding-bottom: 20px;
   border-bottom: 1px solid #eee;
+  max-width: 780px;
+  margin: 0 auto;
 }
 
 .hero-logo {
@@ -131,29 +208,31 @@ html, body {
 }
 
 .info-hero h2 {
-  font-size: 20px;
+  font-size: 24px;
   color: #2d7738;
-  margin-bottom: 4px;
+  margin-bottom: 6px;
 }
 
 .quechua-meaning {
-  font-size: 12.5px;
+  font-size: 13.5px;
   color: #2d7738;
   font-weight: 600;
   margin-bottom: 10px;
 }
 
 .info-lead {
-  font-size: 13.5px;
+  font-size: 14.5px;
   color: #555;
-  line-height: 1.45;
+  line-height: 1.5;
 }
 
+/* Pasos 1, 2 y 3 en 3 columnas horizontales */
 .info-steps {
-  margin-top: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
+  margin-top: 24px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  width: 100%;
 }
 
 .step-item {
@@ -161,19 +240,20 @@ html, body {
   align-items: flex-start;
   gap: 12px;
   background-color: #f8faf8;
-  padding: 12px;
-  border-radius: 8px;
+  padding: 18px;
+  border-radius: 10px;
   border-left: 4px solid #2d7738;
+  height: 100%;
 }
 
 .step-badge {
   flex-shrink: 0;
-  width: 24px;
-  height: 24px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   background-color: #2d7738;
   color: #ffffff;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: bold;
   display: flex;
   align-items: center;
@@ -182,30 +262,31 @@ html, body {
 }
 
 .step-item h3 {
-  font-size: 14px;
+  font-size: 15px;
   color: #1b4332;
-  margin-bottom: 3px;
+  margin-bottom: 5px;
 }
 
 .step-item p {
-  font-size: 12.5px;
+  font-size: 13.5px;
   color: #555;
-  line-height: 1.4;
+  line-height: 1.45;
 }
 
-/* Sub-pestañas internas dentro de la sección Datos */
+/* Sub-pestañas internas dentro de Trabajo */
 .tabs-nav {
   display: flex;
   border-bottom: 2px solid #e0e0e0;
-  margin-bottom: 18px;
+  margin-bottom: 22px;
+  width: 100%;
 }
 
 .tab-button {
   flex: 1;
-  padding: 10px 4px;
+  padding: 12px 8px;
   background: none;
   border: none;
-  font-size: 13.5px;
+  font-size: 14.5px;
   font-weight: bold;
   color: #666;
   cursor: pointer;
@@ -221,6 +302,7 @@ html, body {
 
 .tab-content {
   display: none;
+  width: 100%;
 }
 
 .tab-content.active {
@@ -228,14 +310,14 @@ html, body {
 }
 
 h2 {
-  font-size: 17px;
+  font-size: 19px;
   color: #2d7738;
-  margin-bottom: 14px;
+  margin-bottom: 18px;
   text-align: center;
 }
 
 .form-group {
-  margin-bottom: 14px;
+  margin-bottom: 16px;
 }
 
 label {
@@ -243,7 +325,7 @@ label {
   font-size: 12.5px;
   font-weight: bold;
   color: #444;
-  margin-bottom: 5px;
+  margin-bottom: 6px;
   text-transform: uppercase;
   letter-spacing: 0.4px;
 }
@@ -254,10 +336,10 @@ input[type="number"],
 select,
 textarea {
   width: 100%;
-  padding: 10px 12px;
+  padding: 11px 14px;
   border: 1px solid #ccc;
   border-radius: 6px;
-  font-size: 14px;
+  font-size: 14.5px;
   background-color: #fafafa;
 }
 
@@ -271,14 +353,14 @@ textarea:focus {
 
 textarea {
   resize: vertical;
-  min-height: 90px;
-  line-height: 1.4;
+  min-height: 110px;
+  line-height: 1.45;
 }
 
 .btn-primary,
 .btn-secondary {
   width: 100%;
-  padding: 12px;
+  padding: 13px;
   background-color: #2d7738;
   color: #ffffff;
   border: none;
@@ -287,6 +369,7 @@ textarea {
   font-weight: bold;
   cursor: pointer;
   text-transform: uppercase;
+  transition: background-color 0.2s ease;
 }
 
 .btn-primary:hover,
@@ -295,64 +378,57 @@ textarea {
 }
 
 .status-message {
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 600;
   text-align: center;
   word-break: break-word;
+  margin-top: 10px;
 }
 
 .status-message.info { color: #0288d1; }
 .status-message.success { color: #2d7738; }
 .status-message.error { color: #c62828; }
 
-.partners-section {
-  margin-top: 16px;
-  padding-top: 12px;
-  border-top: 1px solid #e5e7eb;
-  text-align: center;
+/* =========================================
+3. RESPONSIVE PARA CELULARES (PANTALLA ANGOSTA)
+   ========================================= */
+@media (max-width: 768px) {
+  .header-inner {
   width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 12px 28px 0 28px;
 }
 
-.partners-title {
-  display: block;
-  width: 100%;
-  max-width: none; /* Elimina el límite que lo partía en dos líneas */
-  font-size: 11px;
-  font-weight: 800;
-  color: #666;
-  text-transform: uppercase;
-  letter-spacing: 0.6px;
-  white-space: nowrap; /* Fuerza a que siempre esté en una sola línea */
-  text-align: center;
-  margin-bottom: 10px;
-}
+  .header-top-row {
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
 
-.partners-logos {
-  display: flex;
-  justify-content: space-around;
-  align-items: center;
-  flex-wrap: nowrap;
-  gap: 8px;
-  width: 100%;
-}
+  .partners-label {
+    display: none;
+  }
 
-/* Ajustes individuales de tamaño de logos */
-.partners-logos img.logo-untrm {
-  height: 50px;       /* Más alto (por ejemplo, para logos circulares) */
-  max-width: 50%;
-}
+  .partners-logos {
+    gap: 10px;
+  }
 
-.partners-logos img.logo-indes {
-  height: 30px;       /* Más compacto (para logos muy anchos) */
-  max-width: 50%;
-}
+  .partners-logos img.logo-untrm { height: 32px; }
+  .partners-logos img.logo-indes { height: 20px; }
+  .partners-logos img.logo-ceigras { height: 25px; }
+  .partners-logos img.logo-lacites { height: 32px; }
 
-.partners-logos img.logo-ceigras {
-  height: 40px;
-  max-width: 50%;
-}
+  .main-scroll {
+    padding: 12px 10px 24px 10px;
+  }
 
-.partners-logos img.logo-lacites {
-  height: 50px;
-  max-width: 50%;
+  .container {
+    padding: 18px 16px;
+  }
+
+  .info-steps {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
 }
