@@ -1,30 +1,32 @@
-// URL desplegada de Google Apps Script
-const SAVE_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyzDtB6uJqGGj4zLaFPdiRQ3Qtu-epjRkBUYE5FDu0QTFRDaa1OLMWjO9S7v6D_LMTv_g/exec";
+/* =========================================
+   1. CONFIGURACIÓN DE ENDPOINT
+   ========================================= */
+const SAVE_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbw_aKO8q4UpbXJHsgX9C45G8um2jrBb-lrbHU0i2xCyd_OqRSnA0x5LhkLQz2gxGE53/exec";
 
-/**
- * Función helper para realizar peticiones mediante JSONP (evita bloqueos de CORS)
- */
+/* =========================================
+   2. CLIENTE JSONP (EVITA BLOQUEOS CORS)
+   ========================================= */
 function callAppsScriptJSONP(paramsObj) {
   return new Promise((resolve, reject) => {
-    const callbackName = 'cb_' + Math.round(1000000 * Math.random());
-    const script = document.createElement('script');
+    const callbackName = "cb_" + Math.round(1000000 * Math.random());
+    const script = document.createElement("script");
 
     // Callback global de respuesta
-    window[callbackName] = function(data) {
+    window[callbackName] = function (data) {
       delete window[callbackName];
       if (document.body.contains(script)) {
         document.body.removeChild(script);
       }
-      
+
       if (data && data.status === "error") {
-        reject(new Error(data.message || "Error devuelto por Google Apps Script"));
+        reject(new Error(data.message || "Error devuelto por Google Apps Script."));
       } else {
         resolve(data);
       }
     };
 
     // Manejo de errores de red o fallo de conexión
-    script.onerror = function() {
+    script.onerror = function () {
       delete window[callbackName];
       if (document.body.contains(script)) {
         document.body.removeChild(script);
@@ -40,9 +42,9 @@ function callAppsScriptJSONP(paramsObj) {
   });
 }
 
-/**
- * Solicita la creación de la copia de la plantilla y retorna la URL del nuevo libro
- */
+/* =========================================
+   3. CREAR LIBRO DE TRABAJO EN DRIVE
+   ========================================= */
 async function createSheetCopy() {
   if (!SAVE_WEB_APP_URL) {
     throw new Error("Falta configurar la URL de Apps Script.");
@@ -53,7 +55,7 @@ async function createSheetCopy() {
   if (result && (result.sheetUrl || result.url)) {
     const urlFinal = result.sheetUrl || result.url;
 
-    // Autocompleta la URL de la hoja en la pestaña Google Sheets
+    // Autocompleta la URL de la hoja en el bloque 3 (Google Sheets)
     const sheetUrlInput = document.getElementById("sheet-url");
     if (sheetUrlInput) {
       sheetUrlInput.value = urlFinal;
@@ -61,25 +63,29 @@ async function createSheetCopy() {
 
     return { status: "success", sheetUrl: urlFinal };
   } else {
-    throw new Error("No se pudo obtener la URL de la hoja creada.");
+    throw new Error("No se pudo obtener la URL del libro creado.");
   }
 }
 
-/**
- * Carga las variables de la pestaña 'descriptores'
- */
+/* =========================================
+   4. SINCRONIZAR VARIABLES ('descriptores')
+   ========================================= */
 async function fetchDescriptorsVariables(sheetUrl) {
   if (!SAVE_WEB_APP_URL) {
     throw new Error("Falta configurar la URL de Apps Script.");
   }
 
-  const result = await callAppsScriptJSONP({ sheetUrl: sheetUrl ? sheetUrl.trim() : "" });
+  const result = await callAppsScriptJSONP({
+    action: "cargarVariables",
+    sheetUrl: sheetUrl ? sheetUrl.trim() : ""
+  });
+
   return result.variables || [];
 }
 
-/**
- * Envía una lista masiva de variables a la pestaña 'descriptores'
- */
+/* =========================================
+   5. SUBIR VARIABLES MASIVAS ('descriptores')
+   ========================================= */
 async function addMultipleVariablesToSheet(sheetUrl, listaVariables) {
   if (!sheetUrl) {
     throw new Error("Primero debes crear o ingresar la URL de la hoja de cálculo.");
@@ -96,9 +102,9 @@ async function addMultipleVariablesToSheet(sheetUrl, listaVariables) {
   });
 }
 
-/**
- * Guarda los 4 campos (Accesión, Variable, Repetición, Medición) en la pestaña 'registro'
- */
+/* =========================================
+   6. GUARDAR REGISTRO EN 'registro' (DCA / DBCA)
+   ========================================= */
 async function saveRecordToSheets(data) {
   if (!SAVE_WEB_APP_URL) {
     throw new Error("Falta configurar la URL de Apps Script.");
@@ -113,8 +119,11 @@ async function saveRecordToSheets(data) {
     action: "guardar_registro",
     sheetUrl: data.sheetUrl.trim(),
     accesion: data.accesion || "",
+    diseno: data.diseno || "DCA",
     variable: data.variable || "",
     repeticion: data.repeticion || "",
+    tratamiento: data.tratamiento || "",
+    bloque: data.bloque || "",
     medicion: data.medicion || ""
   });
 }
