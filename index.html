@@ -210,8 +210,8 @@
           </div>
 
           <!-- =========================================
-               9. BLOQUE GOOGLE SHEETS
-               ========================================= -->
+              9. BLOQUE GOOGLE SHEETS
+                ========================================= -->
           <div id="sheets-tab" class="container work-card">
             <button type="button" class="work-card-header" aria-expanded="true">
               <span class="work-card-title">3. Registro en Google Sheets</span>
@@ -222,10 +222,22 @@
 
             <div class="work-card-body">
               <form id="evaluation-form">
+                <!-- URL + Icono Sincronizar variables -->
                 <div class="form-group">
                   <label for="sheet-url">URL de Google Sheets:</label>
-                  <input type="url" id="sheet-url" placeholder="https://docs.google.com/spreadsheets/d/..." required />
-                  <button type="button" id="btn-cargar-variables" class="btn-secondary" style="margin-top: 8px;">CARGAR VARIABLES</button>
+                  <div class="enlace-action-row">
+                    <input type="url" id="sheet-url" placeholder="https://docs.google.com/spreadsheets/d/..." required />
+
+                    <button type="button" id="btn-cargar-variables" class="icon-action-btn" data-tooltip="Sincronizar variables">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M17.5 19H7a5 5 0 0 1-.5-9.97A6.5 6.5 0 0 1 19.2 10.5 4.25 4.25 0 0 1 17.5 19Z"></path>
+                        <path d="M9.5 13.5a2.8 2.8 0 0 1 4.8-1l.7.7"></path>
+                        <polyline points="15.3 11.2 15.3 13.5 13 13.5"></polyline>
+                        <path d="M14.5 15.5a2.8 2.8 0 0 1-4.8 1l-.7-.7"></path>
+                        <polyline points="8.7 17.8 8.7 15.5 11 15.5"></polyline>
+                      </svg>
+                    </button>
+                  </div>
                 </div>
 
                 <div class="form-group">
@@ -275,24 +287,24 @@
                   </div>
                 </div>
 
-                <!-- Medición -->
+                <!-- Medición + Icono Guardar registro -->
                 <div class="form-group">
                   <label for="medicion-input">Medición:</label>
-                  <input type="text" id="medicion-input" placeholder="Ingrese el valor medido" required />
-                </div>
+                  <div class="enlace-action-row">
+                    <input type="text" id="medicion-input" placeholder="Ingrese el valor medido" required />
 
-                <button type="submit" id="btn-guardar-registro" class="btn-primary">GUARDAR REGISTRO</button>
+                    <button type="submit" id="btn-guardar-registro" class="icon-action-btn" data-tooltip="Guardar registro">
+                      <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path fill-rule="evenodd" clip-rule="evenodd" d="M6 3h13a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6l3-3zm1 2v5h9V5H7zm2 1.2h1.5v2.6H9V6.2zM12 12.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zm-.8 2.7h1.6v1.6h-1.6v-1.6z"/>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
               </form>
 
               <div id="sheets-status" class="status-message" style="margin-top: 15px;"></div>
             </div>
           </div>
-
-        </div>
-      </section>
-
-    </main>
-  </div>
 
   <!-- =========================================
        10. CONTROL DE PESTAÑAS Y EVENTOS
