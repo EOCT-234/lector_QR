@@ -789,3 +789,34 @@ CONTENCIÓN RESPONSIVA DE LA MATRIZ (CONTINUAR Y TARPUY)
 .matriz-table tbody tr:nth-child(even) {
   background-color: #f7faf7;
 }
+
+/* =========================================
+DESLIZAMIENTO TÁCTIL DE PESTAÑAS EN MÓVIL
+   ========================================= */
+.fixed-header,
+.header-inner {
+  max-width: 100vw !important;
+  overflow-x: hidden !important;
+}
+
+.main-nav {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  -webkit-overflow-scrolling: touch !important;
+  touch-action: pan-x !important; /* Habilita explícitamente el gesto horizontal con el dedo */
+  width: 100% !important;
+  max-width: 100% !important;
+  scrollbar-width: none;
+}
+
+.main-nav::-webkit-scrollbar {
+  display: none;
+}
+
+.main-tab-btn {
+  flex: 0 0 auto !important;
+  white-space: nowrap !important;
+  touch-action: pan-x manipulation !important;
+}
