@@ -135,6 +135,7 @@ select:disabled { opacity: .7; }
 .btn:active { transform: scale(.98); }
 .btn.primary { background: var(--green-700); color: #fff; }
 .btn.primary:hover { background: var(--green-600); }
+.btn.rec { background: var(--red); color: #fff; }
 .btn.ghost { background: transparent; color: var(--ink-2); }
 .btn.ghost:hover { background: var(--green-50); }
 .btn.lg { min-height: 54px; font-size: 16px; }

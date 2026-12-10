@@ -237,7 +237,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const unidades = t.units && t.units !== "scale" ? escapeHtml(t.units) : "";
     const f = t.format;
 
-    if (FORMATOS_TECLADO.includes(f) || !ETQ_FORMATO[f] || f === "audio") {
+    if (FORMATOS_TECLADO.includes(f) || !ETQ_FORMATO[f]) {
       const contador = f === "counter";
       box.innerHTML = `
         <div class="display">
@@ -245,7 +245,6 @@ document.addEventListener("DOMContentLoaded", () => {
           <div class="display-val"><span id="tp-display">${escapeHtml(S.buffer || actual) || '<span class="muted">0</span>'}</span><small>${unidades}</small></div>
           ${contador ? '<button type="button" class="key round" data-key="inc">+</button>' : ""}
         </div>
-        ${f === "audio" ? '<p class="muted small">Audio no soportado en web: registra una nota numérica o de texto.</p>' : ""}
         <div class="keypad">
           ${["7", "8", "9", "4", "5", "6", "1", "2", "3", "-", "0", "."].map((k) => `<button type="button" class="key" data-key="${k}">${k}</button>`).join("")}
           <button type="button" class="key fn" data-key="back" title="Borrar dígito">⌫</button>
@@ -276,6 +275,12 @@ document.addEventListener("DOMContentLoaded", () => {
         ${actual ? `<a class="photo-link" href="${escapeHtml(actual)}" target="_blank" rel="noopener">Ver foto guardada</a>` : ""}
         <label class="btn primary block lg photo-btn"><svg><use href="#i-camera"/></svg>${actual ? "Reemplazar foto" : "Tomar foto"}
           <input type="file" id="tp-photo" accept="image/*" capture="environment" hidden></label>`;
+    } else if (f === "audio") {
+      const grabando = !!(S.rec && S.rec.state === "recording");
+      box.innerHTML = `
+        ${actual ? `<a class="photo-link" href="${escapeHtml(actual)}" target="_blank" rel="noopener">Escuchar audio guardado</a>` : ""}
+        <button type="button" class="btn ${grabando ? "rec" : "primary"} block lg" data-key="rec">${grabando ? "■ Detener y guardar" : actual ? "● Grabar de nuevo" : "● Grabar audio"}</button>
+        ${grabando ? '<p class="muted small center">Grabando… habla cerca del micrófono</p>' : ""}`;
     } else if (f === "location") {
       box.innerHTML = `${actual ? `<p class="muted">Actual: ${escapeHtml(actual)}</p>` : ""}
         <button type="button" class="btn primary block lg" data-key="gps">Capturar ubicación GPS</button>`;
@@ -423,19 +428,53 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   async function subirFoto(file) {
-    const t = traitActual();
-    const col = t.cols[S.sample];
-    const k = claveFila(S.row);
-    if (!navigator.onLine) return toast("Las fotos requieren conexión.", "error");
-    setStatus("tarpuy-sheets-status", "Comprimiendo y subiendo foto…");
     try {
       const base64 = await comprimirImagen(file, 1280, 0.72);
-      const res = await saveFotoTarpuy({ sheetUrl: S.url, colClaveIndex: S.keyCol, valorQr: k, variable: col.name, base64, mimeType: "image/jpeg" });
-      S.matriz[S.row][col.idx] = res.url;
-      setStatus("tarpuy-sheets-status", `${k}: foto guardada en ${col.name}`, "success");
+      await subirArchivo(base64, "image/jpeg", "Foto");
+    } catch (err) {
+      setStatus("tarpuy-sheets-status", "Foto: " + err.message, "error");
+    }
+  }
+
+  /** Sube foto o audio a Drive (carpeta 'Panpa - Fotos') y escribe el enlace en la celda de fb. */
+  async function subirArchivo(base64, mimeType, etiqueta) {
+    const t = traitActual();
+    const col = t.cols[S.sample];
+    const r = S.row;
+    const k = claveFila(r);
+    if (!navigator.onLine) return toast(`${etiqueta}: se requiere conexión para subir a Drive.`, "error");
+    setStatus("tarpuy-sheets-status", `Subiendo ${etiqueta.toLowerCase()} de ${k}…`);
+    try {
+      const res = await saveFotoTarpuy({ sheetUrl: S.url, colClaveIndex: S.keyCol, valorQr: k, variable: col.name, base64, mimeType });
+      S.matriz[r][col.idx] = res.url;
+      setStatus("tarpuy-sheets-status", `${k}: ${etiqueta.toLowerCase()} guardado en ${col.name}`, "success");
       confirmarSinGuardar();
     } catch (err) {
-      setStatus("tarpuy-sheets-status", "Foto: " + err.message + " (¿backend actualizado?)", "error");
+      setStatus("tarpuy-sheets-status", `${etiqueta}: ${err.message} (¿Codigo.gs actualizado?)`, "error");
+    }
+  }
+
+  async function alternarGrabacion() {
+    if (S.rec && S.rec.state === "recording") { S.rec.stop(); return; }
+    if (!navigator.mediaDevices || !window.MediaRecorder) return toast("Este navegador no permite grabar audio", "error");
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const rec = new MediaRecorder(stream);
+      const partes = [];
+      rec.ondataavailable = (e) => e.data.size && partes.push(e.data);
+      rec.onstop = async () => {
+        stream.getTracks().forEach((tr) => tr.stop());
+        S.rec = null;
+        renderEntry();
+        const blob = new Blob(partes, { type: rec.mimeType || "audio/webm" });
+        const base64 = await new Promise((ok) => { const fr = new FileReader(); fr.onload = () => ok(fr.result.split(",")[1]); fr.readAsDataURL(blob); });
+        subirArchivo(base64, blob.type.split(";")[0], "Audio");
+      };
+      S.rec = rec;
+      rec.start();
+      renderEntry();
+    } catch (err) {
+      toast("Micrófono: " + err.message, "error");
     }
   }
   function confirmarSinGuardar() {
@@ -612,6 +651,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const k = key.dataset.key;
     if (k === "ok-multi") { if (!S.multi.size) return toast("Selecciona al menos una opción"); confirmar([...S.multi].join(", ")); }
     else if (k === "ok-input") { const v = $(key.dataset.input).value.trim(); if (v) confirmar(v); }
+    else if (k === "rec") alternarGrabacion();
     else if (k === "gps") {
       if (!navigator.geolocation) return toast("GPS no disponible", "error");
       key.disabled = true; key.textContent = "Obteniendo ubicación…";

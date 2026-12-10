@@ -18,7 +18,7 @@
      guardarRegistroTarpuy     -> escribe UNA celda en 'fb'
      guardarLoteTarpuy         -> escribe VARIAS celdas de una parcela en 'fb'
    Acciones POST (fetch, body JSON en text/plain):
-     guardarFotoTarpuy         -> sube foto a Drive y escribe el enlace en 'fb'
+     guardarFotoTarpuy         -> sube foto/audio a Drive y escribe el enlace en 'fb'
      guardarLoteTarpuy         -> igual que GET, para lotes grandes
    ===================================================================== */
 
@@ -351,8 +351,10 @@ function guardarFotoTarpuy(p) {
   if (!p.base64) throw new Error("No se recibió la imagen.");
   const carpetas = DriveApp.getFoldersByName(CARPETA_FOTOS);
   const carpeta = carpetas.hasNext() ? carpetas.next() : DriveApp.createFolder(CARPETA_FOTOS);
-  const nombre = `${limpiar(p.valorQr)}_${limpiar(p.variable)}.jpg`;
-  const blob = Utilities.newBlob(Utilities.base64Decode(p.base64), p.mimeType || "image/jpeg", nombre);
+  const mime = p.mimeType || "image/jpeg";
+  const ext = { "image/jpeg": "jpg", "image/png": "png", "audio/webm": "webm", "audio/ogg": "ogg", "audio/mp4": "m4a", "audio/mpeg": "mp3" }[mime] || "bin";
+  const nombre = `${limpiar(p.valorQr)}_${limpiar(p.variable)}.${ext}`;
+  const blob = Utilities.newBlob(Utilities.base64Decode(p.base64), mime, nombre);
   const archivo = carpeta.createFile(blob);
   try { archivo.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (e) {}
   const v = {}; v[p.variable] = archivo.getUrl();
