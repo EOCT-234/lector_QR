@@ -27,16 +27,19 @@ lector_QR/
     ├── sheets.js     # API Apps Script (JSONP/POST) + cola offline
     ├── qrScanner.js  # Lector QR compartido (modal a pantalla completa)
     ├── main.js       # Navegación, Trabajo y Continuar
-    └── tarpuy.js     # Colector estilo Field Book para libros TARPUY (traits + fb)
+    └── tarpuy.js     # Colector para libros TARPUY (traits + fb)
 ```
 
-## TARPUY (Field Book)
+## TARPUY
 - Lee `traits` ({trait}, {when}, {samples}, {format}, categories) e ignora las filas de ejemplo "X".
 - Cada muestra se escribe en su columna exacta de `fb` (`AP_45_1 … AP_45_5`).
 - Navegación: Parcela (◀ ▶ o QR) → Evaluación (Día) → Variable → Muestra.
 - Entrada según formato: teclado numérico, contador, categorías, sí/no, fecha, texto, foto (Drive) y GPS.
 - Sin señal: los registros se guardan en el dispositivo y se envían al reconectar.
 - Teclado (laptop): dígitos + Enter, ←/→ parcela, ↑/↓ variable.
+- Botón de filtro (ej. "3/11"): elegir qué variables evaluar (por momento o una por una); las demás se ocultan sin tocar sus datos.
+- En el mismo panel, los números debajo de cada variable eligen qué muestras evaluar (ej. solo 1 y 2 de 5).
+- Orden al completar una variable: "siguiente parcela, misma variable" o "siguiente variable, misma parcela".
 - Cada valor se guarda al instante (✓ guardado · ☁ en cola sin señal · ! error).
 - Celular: parcela fija arriba, teclado fijo abajo; lista de parcelas y matriz en paneles deslizables.
 

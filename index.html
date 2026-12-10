@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-  <link rel="stylesheet" href="style.css?v=31">
+  <link rel="stylesheet" href="style.css?v=35">
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
 </head>
 
@@ -37,6 +37,7 @@
       <symbol id="i-camera" viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/></symbol>
       <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></symbol>
       <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></symbol>
+      <symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></symbol>
       <symbol id="i-table" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></symbol>
     </defs>
   </svg>
@@ -100,7 +101,7 @@
             </button>
             <button class="tile tile-accent" data-goto="section-tarpuy">
               <span class="tile-icon"><svg><use href="#i-leaf"/></svg></span>
-              <h3>TARPUY · Field Book</h3>
+              <h3>TARPUY</h3>
               <p>Abre un libro generado por TARPUY. Lee <code>traits</code> y llena la matriz <code>fb</code> parcela por parcela, muestra por muestra (<code>AP_45_1 … AP_45_5</code>).</p>
             </button>
           </div>
@@ -271,7 +272,7 @@
             <p>Pega el enlace del libro de TARPUY y sincroniza para empezar a evaluar.</p>
           </div>
 
-          <!-- Colector tipo Field Book -->
+          <!-- Colector TARPUY -->
           <div id="tp-workspace" class="fb-layout" hidden>
 
             <!-- Lista de parcelas (columna en tablet/laptop · panel deslizable en celular) -->
@@ -298,7 +299,10 @@
 
               <!-- Momento + variable -->
               <div class="card trait-card">
-                <div class="when-tabs" id="tp-when-tabs" role="tablist"></div>
+                <div class="when-row">
+                  <div class="when-tabs" id="tp-when-tabs" role="tablist"></div>
+                  <button type="button" id="tp-btn-variables" class="vars-btn" title="Elegir variables a evaluar"><svg><use href="#i-filter"/></svg><span id="tp-vars-count">–</span></button>
+                </div>
                 <div class="trait-nav">
                   <button type="button" class="nav-arrow sm" id="tp-prev-trait" title="Variable anterior"><svg><use href="#i-left"/></svg></button>
                   <div class="trait-info">
@@ -336,6 +340,23 @@
               <div id="tarpuy-matriz-wrapper" class="table-wrap"></div>
             </aside>
           </div>
+          <!-- Selector de variables a evaluar (panel en todos los tamaños) -->
+          <aside class="card sheet vars-sheet" id="tp-sheet-variables" aria-label="Variables a evaluar">
+            <div class="card-head"><h3>Variables a evaluar</h3>
+              <button type="button" class="btn ghost" data-cerrar-sheet>Cerrar</button></div>
+            <p class="muted small">Elige qué variables y qué muestras (los números) vas a evaluar. Lo demás se oculta; sus datos en la hoja no se tocan.</p>
+            <div class="btn-row vars-acciones">
+              <button type="button" class="btn sm" id="tp-vars-todas">Todas</button>
+              <button type="button" class="btn sm" id="tp-vars-momento">Solo el momento actual</button>
+              <span class="muted small" id="tp-vars-resumen"></span>
+            </div>
+            <div id="tp-vars-list" class="vars-list"></div>
+            <div class="vars-orden">
+              <p class="label">Al completar las muestras de una variable</p>
+              <label class="radio"><input type="radio" name="tp-orden" value="variable"><span><b>Siguiente parcela, misma variable</b><small>Evalúas una variable en todo el campo y luego pasas a la siguiente.</small></span></label>
+              <label class="radio"><input type="radio" name="tp-orden" value="parcela"><span><b>Siguiente variable, misma parcela</b><small>Terminas todas las variables elegidas de la parcela y luego pasas a la siguiente.</small></span></label>
+            </div>
+          </aside>
           <div id="tp-backdrop" class="sheet-backdrop" hidden></div>
         </section>
 
@@ -361,10 +382,10 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="js/i18n.js?v=31"></script>
-  <script src="js/sheets.js?v=31"></script>
-  <script src="js/qrScanner.js?v=31"></script>
-  <script src="js/main.js?v=31"></script>
-  <script src="js/tarpuy.js?v=31"></script>
+  <script src="js/i18n.js?v=35"></script>
+  <script src="js/sheets.js?v=35"></script>
+  <script src="js/qrScanner.js?v=35"></script>
+  <script src="js/main.js?v=35"></script>
+  <script src="js/tarpuy.js?v=35"></script>
 </body>
 </html>

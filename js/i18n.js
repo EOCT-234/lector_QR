@@ -83,7 +83,20 @@ const I18N = (() => {
     "Pega el enlace del libro de TARPUY y sincroniza para empezar a evaluar.": "Paste the TARPUY book link and sync to start evaluating.",
     "Parcelas": "Plots", "Cerrar": "Close", "Buscar parcela…": "Search plot…", "Sin resultados": "No results",
     "Parcela anterior": "Previous plot", "Parcela siguiente": "Next plot", "Escanear QR de parcela": "Scan plot QR",
-    "Escanear": "Scan", "Variable anterior": "Previous variable", "Variable siguiente": "Next variable",
+    "Escanear": "Scan", "Columna en fb": "Column in fb", "Elegir variables a evaluar": "Choose variables to evaluate",
+    "Variables a evaluar": "Variables to evaluate",
+    "Elige qué variables aparecen al evaluar. Las demás se ocultan; sus datos en la hoja no se tocan.":
+      "Choose which variables appear while evaluating. The rest are hidden; their data in the sheet is not touched.",
+    "Todas": "All", "Solo el momento actual": "Only the current timepoint",
+    "Al completar las muestras de una variable": "When all samples of a variable are filled",
+    "Siguiente parcela, misma variable": "Next plot, same variable",
+    "Evalúas una variable en todo el campo y luego pasas a la siguiente.": "You evaluate one variable across the whole field, then move to the next one.",
+    "Siguiente variable, misma parcela": "Next variable, same plot",
+    "Terminas todas las variables elegidas de la parcela y luego pasas a la siguiente.": "You finish all selected variables in the plot, then move to the next one.",
+    "Debe quedar al menos una variable": "At least one variable must remain",
+    "Debe quedar al menos una muestra": "At least one sample must remain", "Muestras a evaluar": "Samples to evaluate",
+    "Elige qué variables y qué muestras (los números) vas a evaluar. Lo demás se oculta; sus datos en la hoja no se tocan.":
+      "Choose which variables and which samples (the numbers) you will evaluate. The rest is hidden; its data in the sheet is not touched.", "Variable anterior": "Previous variable", "Variable siguiente": "Next variable",
     "Muestras": "Samples", "Borrar": "Clear", "Borrar el valor de la muestra seleccionada": "Clear the selected sample's value",
     "Sin variables": "No variables", "Parcela": "Plot", "Trat.": "Trt.", "Rep": "Rep", "Fila": "Row", "Col": "Col",
     "N° trat": "No. trt", "Numérico": "Numeric", "Texto": "Text", "Foto": "Photo", "Categoría": "Category",
@@ -133,6 +146,7 @@ const I18N = (() => {
 
   // Plantillas con datos: {x} captura cualquier texto (que también se intenta traducir)
   const PATRONES = [
+    ["{n} de {m} muestras", "{n} of {m} samples"],
     ["{n} parcelas", "{n} plots"], ["{n} variables", "{n} variables"], ["{n} momentos", "{n} timepoints"],
     ["{n} columnas de muestra", "{n} sample columns"], ["{n} muestras", "{n} samples"], ["{n} muestra", "{n} sample"],
     ["{n} muestra(s): {x}", "{n} sample(s): {x}"], ["Momento {x}", "Timepoint {x}"], ["momento {x}", "timepoint {x}"],
@@ -160,7 +174,8 @@ const I18N = (() => {
     ["¿Borrar {c} de {k}?", "Clear {c} from {k}?"], ["Un registro pendiente falló: {x}", "A pending record failed: {x}"],
     ["No existe la parcela \"{v}\" en la columna '{c}' de fb.", "Plot \"{v}\" does not exist in column '{c}' of fb."],
     ["La columna '{c}' no existe en fb.", "Column '{c}' does not exist in fb."], ["Acción no reconocida: {x}", "Unknown action: {x}"],
-    ["GPS: {x}", "GPS: {x}"]
+    ["GPS: {x}", "GPS: {x}"], ["{n} de {m} variables elegidas", "{n} of {m} variables selected"],
+    ["Siguiente variable: {x}", "Next variable: {x}"]
   ].map(([es, en]) => {
     const nombres = [];
     const re = new RegExp("^" + es.replace(/[.*+?^$()|[\]\\]/g, "\\$&").replace(/\{(\w)\}/g, (_, n) => { nombres.push(n); return "(.+?)"; }) + "$");

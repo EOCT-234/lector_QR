@@ -1,5 +1,5 @@
 /* =========================================================
-   PANPA · Colector TARPUY estilo Field Book
+   PANPA · Colector TARPUY
    ---------------------------------------------------------
    'traits' define cada variable:  {trait} {when} {samples} {format}
    'fb' tiene una columna por muestra:  TRAIT_WHEN_SAMPLE  (AP_45_1 … AP_45_5)
@@ -29,13 +29,45 @@ document.addEventListener("DOMContentLoaded", () => {
     estado: {},          // "qrcode|col" -> enviando | ok | cola | error
     timers: {},          // guardado diferido por parcela
     cadena: Promise.resolve(), // los envíos salen en orden (no se pisan)
-    ultimoData: null
+    ultimoData: null,
+    inactivos: new Set(),  // variables ocultas por el evaluador (trait_when)
+    mOff: new Set(),       // muestras ocultas (nombre de columna, ej. AP_45_3)
+    orden: store.get("tarpuy.orden", "variable") // "variable" (por todo el campo) | "parcela"
   };
 
   /* ------------------------- helpers ------------------------- */
   const filas = () => S.matriz.length - 1;
   const traitActual = () => S.traits.find((t) => t.key === S.traitKey);
-  const traitsDelDia = () => S.traits.filter((t) => t.when === S.when);
+  /* Variables elegidas para evaluar (las demás se ocultan; sus datos no se tocan) */
+  const activos = () => S.traits.filter((t) => !S.inactivos.has(t.key));
+  const whensActivos = () => S.whens.filter((w) => activos().some((t) => t.when === w));
+  const traitsDelDia = () => activos().filter((t) => t.when === S.when);
+  /** Orden completo de evaluación: por momento y luego por orden de columnas en fb. */
+  const ordenTraits = () => whensActivos().flatMap((w) => activos().filter((t) => t.when === w));
+  const guardarInactivos = () => {
+    const todos = store.get("tarpuy.inactivos", {});
+    todos[S.url] = [...S.inactivos];
+    store.set("tarpuy.inactivos", todos);
+  };
+  /* t.todas = todas las columnas de muestra de fb; t.cols = solo las muestras elegidas */
+  function aplicarMuestras() {
+    S.traits.forEach((t) => {
+      t.cols = t.todas.filter((c) => !S.mOff.has(c.name));
+      if (!t.cols.length) { t.todas.forEach((c) => S.mOff.delete(c.name)); t.cols = t.todas.slice(); }
+    });
+  }
+  const guardarMuestras = () => {
+    const todos = store.get("tarpuy.muestras", {});
+    todos[S.url] = [...S.mOff];
+    store.set("tarpuy.muestras", todos);
+  };
+  /** Si la variable o el momento actual quedaron ocultos, salta al primero visible. */
+  function asegurarSeleccion() {
+    const ws = whensActivos();
+    if (!ws.includes(S.when)) S.when = ws[0] ?? null;
+    const lista = traitsDelDia();
+    if (!lista.some((t) => t.key === S.traitKey)) S.traitKey = (lista[0] || {}).key || null;
+  }
   const claveFila = (r) => String((S.matriz[r] || [])[S.keyCol] || "").trim();
   const pendLibro = () => (S.pending[S.url] = S.pending[S.url] || {});
   const guardarPend = () => store.set("tarpuy.pending", S.pending);
@@ -110,7 +142,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     S.traits = [...grupos.values()];
     S.verificacion = verificarTraits(data, grupos);
-    S.traits.forEach((t) => t.cols.sort((a, b) => a.sample - b.sample));
+    S.traits.forEach((t) => { t.cols.sort((a, b) => a.sample - b.sample); t.todas = t.cols.slice(); });
     const num = (w) => (isNaN(parseFloat(w)) ? Infinity : parseFloat(w));
     S.whens = [...new Set(S.traits.map((t) => t.when))].sort((a, b) => num(a) - num(b) || String(a).localeCompare(b));
 
@@ -131,6 +163,12 @@ document.addEventListener("DOMContentLoaded", () => {
     } else {
       S.row = 1; S.when = S.whens[0]; S.traitKey = null;
     }
+    const guardados = (store.get("tarpuy.inactivos", {})[S.url] || []).filter((k) => S.traits.some((t) => t.key === k));
+    S.inactivos = new Set(guardados.length >= S.traits.length ? [] : guardados);
+    const todasCols = new Set(S.traits.flatMap((t) => t.todas.map((c) => c.name)));
+    S.mOff = new Set((store.get("tarpuy.muestras", {})[S.url] || []).filter((n) => todasCols.has(n)));
+    aplicarMuestras();
+    asegurarSeleccion();
     if (!S.traitKey || traitActual().when !== S.when) S.traitKey = (traitsDelDia()[0] || {}).key || null;
     S.sample = primeraMuestraVacia();
   }
@@ -219,8 +257,11 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function renderWhen() {
-    $("tp-when-tabs").innerHTML = S.whens.map((w) => {
-      const n = S.traits.filter((t) => t.when === w).length;
+    const nAct = activos().length;
+    $("tp-vars-count").textContent = `${nAct}/${S.traits.length}`;
+    $("tp-btn-variables").classList.toggle("filtrado", nAct < S.traits.length);
+    $("tp-when-tabs").innerHTML = whensActivos().map((w) => {
+      const n = activos().filter((t) => t.when === w).length;
       return `<button type="button" role="tab" class="when-tab${w === S.when ? " active" : ""}" data-when="${escapeHtml(w)}" aria-selected="${w === S.when}">Momento ${escapeHtml(w)}<small>${n} var</small></button>`;
     }).join("");
   }
@@ -236,7 +277,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const i = lista.findIndex((x) => x.key === S.traitKey);
     $("tp-trait-name").textContent = t ? t.nombre : "Sin variables";
     $("tp-trait-meta").innerHTML = t
-      ? `<span class="code">${escapeHtml(t.trait)}_${escapeHtml(t.when)}</span> · ${ETQ_FORMATO[t.format] || escapeHtml(t.format)}${t.units && t.units !== "scale" ? " · " + escapeHtml(t.units) : ""} · ${t.cols.length} muestra${t.cols.length > 1 ? "s" : ""}`
+      ? `<span class="code" title="Columna en fb">${escapeHtml((t.cols[S.sample] || t.cols[0]).name)}</span> · ${ETQ_FORMATO[t.format] || escapeHtml(t.format)}${t.units && t.units !== "scale" ? " · " + escapeHtml(t.units) : ""} · ${t.cols.length < t.todas.length ? t.cols.length + " de " + t.todas.length + " muestras" : t.cols.length + " muestra" + (t.cols.length > 1 ? "s" : "")}`
       : "";
     $("tp-prev-trait").disabled = i <= 0;
     $("tp-next-trait").disabled = i === -1 || i >= lista.length - 1;
@@ -403,6 +444,62 @@ document.addEventListener("DOMContentLoaded", () => {
     render();
   }
 
+  /** Busca, en esta parcela, la siguiente variable elegida que aún tenga muestras vacías. */
+  function siguienteVariablePendiente() {
+    const lista = ordenTraits();
+    const i = lista.findIndex((x) => x.key === S.traitKey);
+    const sig = lista.slice(i + 1).find((x) => progresoFila(S.row, x) < x.cols.length);
+    if (!sig) return false;
+    S.when = sig.when;
+    irTrait(sig.key);
+    linea(I18N.t(`Siguiente variable: ${sig.nombre}`), "info");
+    return true;
+  }
+  /** En la parcela nueva, abre la primera variable elegida con muestras vacías (o la primera). */
+  function irTraitPendienteDesde(desde) {
+    const lista = ordenTraits();
+    const t = lista.slice(desde).find((x) => progresoFila(S.row, x) < x.cols.length) || lista[0];
+    S.when = t.when;
+    irTrait(t.key);
+  }
+
+  /* ---------------- selector de variables a evaluar ---------------- */
+  function renderSelectorVariables() {
+    const grupos = S.whens.map((w) => {
+      const ts = S.traits.filter((t) => t.when === w);
+      const marcadas = ts.filter((t) => !S.inactivos.has(t.key)).length;
+      const estado = marcadas === ts.length ? "checked" : "";
+      return `<fieldset class="vars-grupo">
+        <legend><label class="vars-check"><input type="checkbox" data-vgrupo="${escapeHtml(w)}" ${estado} ${marcadas && marcadas < ts.length ? 'data-mixto="1"' : ""}>
+          <b>Momento ${escapeHtml(w)}</b> <small>${marcadas}/${ts.length}</small></label></legend>
+        ${ts.map((t) => `<div class="vars-item${S.inactivos.has(t.key) ? " off" : ""}">
+          <label class="vars-check item"><input type="checkbox" data-vtrait="${escapeHtml(t.key)}" ${S.inactivos.has(t.key) ? "" : "checked"}>
+          <span class="code">${escapeHtml(t.trait)}</span><span class="vars-nombre" data-no-i18n>${escapeHtml(t.nombre)}</span>
+          <small>${t.cols.length < t.todas.length ? t.cols.length + " de " + t.todas.length + " muestras" : t.cols.length + " muestra" + (t.cols.length > 1 ? "s" : "")} · ${ETQ_FORMATO[t.format] || escapeHtml(t.format)}</small></label>
+          ${t.todas.length > 1 ? `<div class="m-chips" role="group" aria-label="Muestras a evaluar">${t.todas.map((c) => `<button type="button" class="m-chip${S.mOff.has(c.name) ? "" : " on"}" data-vmuestra="${escapeHtml(c.name)}" data-vt="${escapeHtml(t.key)}" aria-pressed="${!S.mOff.has(c.name)}" title="${escapeHtml(c.name)}">${c.sample}</button>`).join("")}</div>` : ""}
+        </div>`).join("")}
+      </fieldset>`;
+    }).join("");
+    $("tp-vars-list").innerHTML = grupos;
+    $("tp-vars-list").querySelectorAll("[data-mixto]").forEach((c) => (c.indeterminate = true));
+    $("tp-vars-resumen").textContent = I18N.t(`${activos().length} de ${S.traits.length} variables elegidas`);
+    document.querySelectorAll('input[name="tp-orden"]').forEach((r) => (r.checked = r.value === S.orden));
+  }
+
+  function cambiarSeleccion(keys, activar) {
+    keys.forEach((k) => (activar ? S.inactivos.delete(k) : S.inactivos.add(k)));
+    if (S.inactivos.size >= S.traits.length) {
+      keys.forEach((k) => S.inactivos.delete(k)); // nunca dejar todo oculto
+      toast("Debe quedar al menos una variable", "error");
+    }
+    guardarInactivos();
+    asegurarSeleccion();
+    S.buffer = "";
+    S.sample = primeraMuestraVacia();
+    renderSelectorVariables();
+    render();
+  }
+
   function moverTrait(dir) {
     const lista = traitsDelDia();
     const i = lista.findIndex((x) => x.key === S.traitKey);
@@ -434,8 +531,15 @@ document.addEventListener("DOMContentLoaded", () => {
     } else if (auto && S.sample < t.cols.length - 1) {
       S.sample++;
       render();
+    } else if (auto && S.orden === "parcela") {
+      // Modo "por parcela": terminar todas las variables elegidas de esta parcela antes de seguir
+      if (!siguienteVariablePendiente()) {
+        const primero = ordenTraits()[0];
+        if (siguienteFila(1) && primero) { S.when = primero.when; irTraitPendienteDesde(0); }
+        else render();
+      }
     } else if (auto) {
-      // Variable completa en esta parcela -> pasar a la siguiente (lo pendiente se envía al salir)
+      // Modo "por variable": misma variable, siguiente parcela
       if (!siguienteFila(1)) render();
     } else {
       render();
@@ -625,7 +729,7 @@ document.addEventListener("DOMContentLoaded", () => {
         ? ` · ⚠ sin formatos ni categorías (todo numérico): ${data.errorTraits}`
         : origenTraits === "hoja" && !(data.version >= 2) ? " · fotos y audio requieren actualizar Codigo.gs" : "";
       const v = S.verificacion;
-      const muestras = S.traits.reduce((a, t) => a + t.cols.length, 0);
+      const muestras = S.traits.reduce((a, t) => a + t.todas.length, 0);
       const resumen = `${filas()} parcelas · ${S.traits.length} variables · ${S.whens.length} momentos · ${muestras} columnas de muestra`
         + (desdeCache ? ` · sin señal: copia local del ${new Date(store.get("tarpuy.cache", {}).t).toLocaleString(I18N.lang)}` : "");
       setStatus("tarpuy-sync-status", resumen + aviso, v.problemas.length || origenTraits === "ninguno" ? "warn" : "success");
@@ -635,7 +739,7 @@ document.addEventListener("DOMContentLoaded", () => {
       box.innerHTML = v.problemas.length
         ? `<summary>traits ↔ fb: ${v.problemas.length} diferencia(s)</summary><ul>${v.problemas.map((p) => `<li>${escapeHtml(p)}</li>`).join("")}</ul>`
         : `<summary>traits ↔ fb verificado: ${v.total} traits, cada uno con sus columnas {trait}_{when}_1…{samples}</summary>
-           <ul>${S.traits.map((t) => `<li><b>${escapeHtml(t.trait)}</b> ${escapeHtml(t.nombre)} · momento ${escapeHtml(t.when)} · ${t.cols.length} muestra(s): ${escapeHtml(t.cols[0].name)}${t.cols.length > 1 ? " … " + escapeHtml(t.cols[t.cols.length - 1].name) : ""}</li>`).join("")}</ul>`;
+           <ul>${S.traits.map((t) => `<li><b>${escapeHtml(t.trait)}</b> ${escapeHtml(t.nombre)} · momento ${escapeHtml(t.when)} · ${t.todas.length} muestra(s): ${escapeHtml(t.todas[0].name)}${t.todas.length > 1 ? " … " + escapeHtml(t.todas[t.todas.length - 1].name) : ""}</li>`).join("")}</ul>`;
       $("tp-compact-text").textContent = `${filas()} parcelas · ${S.traits.length} variables${desdeCache ? " · copia local" : ""}`;
       $("tp-compact").classList.toggle("warn", !!(v.problemas.length || origenTraits === "ninguno" || desdeCache));
       mostrarSetup(false);
@@ -692,7 +796,34 @@ document.addEventListener("DOMContentLoaded", () => {
   $("tp-btn-matriz").addEventListener("click", () => abrirSheet("tp-sheet-matriz"));
   $("tp-backdrop").addEventListener("click", cerrarSheets);
   document.querySelectorAll("[data-cerrar-sheet]").forEach((b) => b.addEventListener("click", cerrarSheets));
-  window.addEventListener("resize", () => { if (!esCelular()) cerrarSheets(); });
+  window.addEventListener("resize", () => { if (!esCelular() && !$("tp-sheet-variables").classList.contains("open")) cerrarSheets(); });
+  $("tp-btn-variables").addEventListener("click", () => { renderSelectorVariables(); abrirSheet("tp-sheet-variables"); });
+  $("tp-vars-list").addEventListener("change", (e) => {
+    const c = e.target;
+    if (c.dataset.vtrait) cambiarSeleccion([c.dataset.vtrait], c.checked);
+    else if (c.dataset.vgrupo !== undefined) cambiarSeleccion(S.traits.filter((t) => t.when === c.dataset.vgrupo).map((t) => t.key), c.checked);
+  });
+  $("tp-vars-todas").addEventListener("click", () => { S.mOff.clear(); guardarMuestras(); aplicarMuestras(); cambiarSeleccion(S.traits.map((t) => t.key), true); });
+  $("tp-vars-list").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-vmuestra]");
+    if (!b) return;
+    const t = S.traits.find((x) => x.key === b.dataset.vt);
+    const n = b.dataset.vmuestra;
+    if (!S.mOff.has(n) && t.cols.length <= 1) { toast("Debe quedar al menos una muestra", "error"); return; }
+    S.mOff.has(n) ? S.mOff.delete(n) : S.mOff.add(n);
+    guardarMuestras();
+    aplicarMuestras();
+    cambiarSeleccion([], true);
+  });
+  $("tp-vars-momento").addEventListener("click", () => {
+    const actual = S.when;
+    S.traits.forEach((t) => (t.when === actual ? S.inactivos.delete(t.key) : S.inactivos.add(t.key)));
+    cambiarSeleccion([], true);
+  });
+  document.querySelectorAll('input[name="tp-orden"]').forEach((r) => r.addEventListener("change", () => {
+    S.orden = r.value;
+    store.set("tarpuy.orden", S.orden);
+  }));
   ["tp-auto-avance", "tp-solo-pendientes"].forEach((id) => {
     const el = $(id);
     el.checked = store.get("tarpuy." + id, el.checked);

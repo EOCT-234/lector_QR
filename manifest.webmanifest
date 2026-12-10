@@ -1,7 +1,7 @@
 {
   "name": "Panpa · Libro de campo",
   "short_name": "Panpa",
-  "description": "Registro de evaluaciones agronómicas con QR en Google Sheets (TARPUY / Field Book).",
+  "description": "Registro de evaluaciones agronómicas con QR en Google Sheets (TARPUY).",
   "lang": "es",
   "start_url": "./index.html",
   "scope": "./",
