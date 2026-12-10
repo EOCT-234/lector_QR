@@ -1,5 +1,5 @@
 /* =========================================
-   1. CONFIGURACIÓN GENERAL
+1. CONFIGURACIÓN GENERAL
    ========================================= */
 * {
   box-sizing: border-box;
@@ -26,7 +26,7 @@ html, body {
 }
 
 /* =========================================
-   2. ENCABEZADO SUPERIOR
+2. ENCABEZADO SUPERIOR
    ========================================= */
 .fixed-header {
   flex-shrink: 0;
@@ -76,7 +76,7 @@ html, body {
 }
 
 /* =========================================
-   3. LOGOS INSTITUCIONALES
+3. LOGOS INSTITUCIONALES
    ========================================= */
 .header-partners {
   display: flex;
@@ -126,7 +126,7 @@ html, body {
 }
 
 /* =========================================
-   4. PESTAÑAS PRINCIPALES
+4. PESTAÑAS PRINCIPALES
    ========================================= */
 .main-nav {
   display: flex;
@@ -168,7 +168,7 @@ html, body {
 }
 
 /* =========================================
-   5. CONTENEDOR CENTRAL
+5. CONTENEDOR CENTRAL
    ========================================= */
 .main-scroll {
   flex: 1;
@@ -199,7 +199,7 @@ html, body {
 }
 
 /* =========================================
-   6. PORTADA DE INICIO
+6. PORTADA DE INICIO
    ========================================= */
 .info-hero {
   text-align: center;
@@ -236,7 +236,7 @@ html, body {
 }
 
 /* =========================================
-   7. PASOS DE USO
+7. PASOS DE USO Y TUTORIAL (INICIO)
    ========================================= */
 .info-steps {
   margin-top: 24px;
@@ -244,6 +244,7 @@ html, body {
   grid-template-columns: repeat(3, 1fr);
   gap: 18px;
   width: 100%;
+  align-items: stretch;
 }
 
 .step-item {
@@ -275,17 +276,51 @@ html, body {
 .step-item h3 {
   font-size: 15px;
   color: #1b4332;
-  margin-bottom: 5px;
+  margin-bottom: 6px;
 }
 
 .step-item p {
   font-size: 13.5px;
   color: #555;
-  line-height: 1.45;
+  line-height: 1.5;
+}
+
+.step-content-full {
+  flex: 1;
+  min-width: 0;
+}
+
+.tutorial-link-box {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed #d5ded7;
+}
+
+.tutorial-link-box label {
+  font-size: 11px;
+  color: #2d7738;
+  margin-bottom: 5px;
+}
+
+.tutorial-link-box input[type="url"] {
+  height: 36px;
+  font-size: 13px;
+  padding: 6px 10px;
+  background-color: #ffffff;
+}
+
+.tutorial-link-box .icon-action-btn {
+  width: 36px;
+  height: 36px;
+}
+
+.tutorial-link-box .icon-action-btn svg {
+  width: 16px;
+  height: 16px;
 }
 
 /* =========================================
-   8. BLOQUES DE TRABAJO
+8. BLOQUES DE TRABAJO Y CONTINUAR
    ========================================= */
 .work-grid {
   display: grid;
@@ -350,7 +385,7 @@ html, body {
 }
 
 /* =========================================
-   9. ENLACE E ICONOS
+9. ENLACE E ICONOS
    ========================================= */
 .enlace-action-row {
   display: flex;
@@ -461,7 +496,7 @@ html, body {
 }
 
 /* =========================================
-   10. FORMULARIOS Y CAMPOS
+10. FORMULARIOS Y CAMPOS
    ========================================= */
 h2 {
   font-size: 19px;
@@ -497,6 +532,12 @@ textarea {
   background-color: #fafafa;
 }
 
+input[readonly] {
+  background-color: #f0f4f1;
+  color: #2d7738;
+  font-weight: 600;
+}
+
 input:focus,
 select:focus,
 textarea:focus {
@@ -512,7 +553,78 @@ textarea {
 }
 
 /* =========================================
-   11. BOTONES Y ESTADOS
+11. VISUALIZACIÓN DE MATRIZ (CONTINUAR)
+   ========================================= */
+.matriz-header-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  gap: 10px;
+}
+
+.diseno-pill {
+  background-color: #e8f5e9;
+  color: #2d7738;
+  border: 1px solid #b7dfc0;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 12px;
+  text-transform: uppercase;
+}
+
+.matriz-table-wrapper {
+  width: 100%;
+  max-height: 290px;
+  overflow: auto;
+  border: 1px solid #d5ded7;
+  border-radius: 8px;
+  background-color: #fafafa;
+}
+
+.matriz-placeholder {
+  padding: 22px;
+  text-align: center;
+  font-size: 13.5px;
+  color: #666;
+}
+
+.matriz-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.matriz-table th {
+  position: sticky;
+  top: 0;
+  background-color: #2d7738;
+  color: #ffffff;
+  font-weight: 700;
+  padding: 9px 12px;
+  border-bottom: 2px solid #1e5226;
+  z-index: 2;
+}
+
+.matriz-table td {
+  padding: 8px 12px;
+  border-bottom: 1px solid #e5e7eb;
+  color: #333;
+}
+
+.matriz-table tbody tr:nth-child(even) {
+  background-color: #f4f7f5;
+}
+
+.matriz-table tbody tr:hover {
+  background-color: #e8f5e9;
+}
+
+/* =========================================
+12. BOTONES Y ESTADOS
    ========================================= */
 .btn-primary,
 .btn-secondary {
@@ -547,7 +659,7 @@ textarea {
 .status-message.error { color: #c62828; }
 
 /* =========================================
-   12. ADAPTABILIDAD MÓVIL
+13. ADAPTABILIDAD MÓVIL
    ========================================= */
 @media (max-width: 768px) {
   .header-inner {
@@ -585,4 +697,62 @@ textarea {
     grid-template-columns: 1fr;
     gap: 12px;
   }
+}
+
+/* =========================================
+CONTENCIÓN RESPONSIVA DE LA MATRIZ (CONTINUAR Y TARPUY)
+   ========================================= */
+
+/* Evita que el contenido interno estire las tarjetas fuera de la pantalla */
+.work-grid,
+.work-card,
+.work-card-body,
+.form-group {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* Ventana con scroll interno independiente del tamaño de la base de datos */
+.matriz-table-wrapper {
+  width: 100%;
+  max-width: 100%;
+  max-height: 280px; /* Altura máxima adaptable a la pantalla */
+  overflow-x: auto;  /* Scroll horizontal si hay muchas columnas (ej. TARPUY) */
+  overflow-y: auto;  /* Scroll vertical si hay muchas filas */
+  border: 1px solid #d5e0d7;
+  border-radius: 8px;
+  background: #ffffff;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Estilo compacto para la tabla interna */
+.matriz-table {
+  width: max-content;
+  min-width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+}
+
+.matriz-table th,
+.matriz-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid #e6ece7;
+  border-right: 1px solid #e6ece7;
+  text-align: left;
+  white-space: nowrap; /* Evita que las columnas se aplasten */
+}
+
+/* Encabezado fijo al hacer scroll vertical dentro de la matriz */
+.matriz-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background-color: #2d7738;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.matriz-table tbody tr:nth-child(even) {
+  background-color: #f7faf7;
 }
