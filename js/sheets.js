@@ -102,6 +102,47 @@ async function fetchTarpuyEstado(sheetUrl) {
 }
 
 /**
+ * Lee la hoja 'traits' directamente desde Google Sheets (endpoint gviz, JSONP).
+ * Se usa cuando el Apps Script desplegado no envía {format} ni categories.
+ * Requiere que el libro esté compartido como "cualquier persona con el enlace".
+ */
+function fetchTraitsDirecto(sheetUrl) {
+  const m = String(sheetUrl || "").match(/\/d\/([a-zA-Z0-9_-]+)/);
+  if (!m) return Promise.reject(new Error("URL de Google Sheets no válida."));
+  return new Promise((resolve, reject) => {
+    const cb = "gviz_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    const script = document.createElement("script");
+    const fin = () => { clearTimeout(timer); delete window[cb]; script.remove(); };
+    const timer = setTimeout(() => { fin(); reject(new Error("No se pudo leer 'traits' (tiempo agotado).")); }, 20000);
+    window[cb] = (resp) => {
+      fin();
+      if (!resp || resp.status !== "ok") return reject(new Error("No se pudo leer 'traits': comparte el libro con enlace o actualiza Codigo.gs."));
+      const cols = resp.table.cols.map((c) => String(c.label || "").toLowerCase().replace(/[{}\s]/g, ""));
+      const celda = (fila, nombre) => {
+        const i = cols.indexOf(nombre);
+        const c = i >= 0 ? fila.c[i] : null;
+        if (!c) return "";
+        return String(c.f !== undefined && c.f !== null ? c.f : c.v !== null && c.v !== undefined ? c.v : "").replace(/\s+/g, " ").trim();
+      };
+      const traits = resp.table.rows.map((f) => ({
+        nombre: celda(f, "variable"),
+        trait: celda(f, "trait"),
+        when: celda(f, "when"),
+        samples: parseInt(celda(f, "samples"), 10) || 1,
+        format: celda(f, "format").toLowerCase(),
+        units: celda(f, "units"),
+        details: celda(f, "details"),
+        categories: celda(f, "categories").split(/[,;]/).map((s) => s.trim()).filter(Boolean)
+      })).filter((t) => t.trait && t.trait.toUpperCase() !== "X" && t.nombre && t.nombre.toUpperCase() !== "X");
+      resolve(traits);
+    };
+    script.onerror = () => { fin(); reject(new Error("No se pudo leer 'traits': comparte el libro con enlace o actualiza Codigo.gs.")); };
+    script.src = `https://docs.google.com/spreadsheets/d/${m[1]}/gviz/tq?tqx=out:json;responseHandler:${cb}&sheet=traits&headers=1`;
+    document.body.appendChild(script);
+  });
+}
+
+/**
  * Guarda varias celdas de una parcela. Si el backend desplegado aún no
  * tiene 'guardarLoteTarpuy' (versión antigua) cae a una llamada por celda.
  */

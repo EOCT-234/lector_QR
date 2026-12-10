@@ -305,7 +305,7 @@ select:disabled { opacity: .7; }
 .key.round { width: 64px; min-height: 64px; border-radius: 50%; font-size: 28px; flex-shrink: 0; }
 .cats { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }
 .cats.two { grid-template-columns: 1fr 1fr; }
-.cat { min-height: 56px; padding: 8px 12px; border-radius: 12px; border: 2px solid var(--line); background: #fff; font-weight: 650; font-size: 15px; text-transform: capitalize; }
+.cat { min-height: 56px; padding: 8px 12px; border-radius: 12px; border: 2px solid var(--line); background: #fff; font-weight: 650; font-size: 15px; }
 .cat.on { border-color: var(--green-700); background: var(--green-700); color: #fff; }
 .photo-btn { cursor: pointer; }
 .photo-link { display: inline-block; margin-bottom: 4px; color: var(--green-700); font-weight: 650; }

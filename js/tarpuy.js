@@ -80,7 +80,7 @@ document.addEventListener("DOMContentLoaded", () => {
         grupos.set(key, {
           key, trait, when,
           nombre: i.nombre || nombres[trait] || trait,
-          format: (i.format || "numeric").toLowerCase(),
+          format: formatoEfectivo(i),
           units: i.units || "",
           details: i.details || "",
           categories: i.categories || [],
@@ -115,6 +115,18 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     if (!S.traitKey || traitActual().when !== S.when) S.traitKey = (traitsDelDia()[0] || {}).key || null;
     S.sample = primeraMuestraVacia();
+  }
+
+  /**
+   * Formato a usar en pantalla. Si el trait tiene categorías (columna 'categories',
+   * separadas por coma) se muestran como botones aunque {format} esté vacío o diga otra cosa.
+   */
+  function formatoEfectivo(i) {
+    const f = String(i.format || "").toLowerCase().trim();
+    const tieneCats = Array.isArray(i.categories) && i.categories.length > 0;
+    if (tieneCats && f !== "mcategorical") return "scategorical";
+    if (!f) return "numeric";
+    return f;
   }
 
   /**
@@ -524,6 +536,17 @@ document.addEventListener("DOMContentLoaded", () => {
     setStatus("tarpuy-sync-status", "Leyendo traits y fb…");
     try {
       const data = await fetchTarpuyEstado(url);
+      // El backend desplegado antiguo no envía {format} ni categories: se leen directo de 'traits'
+      let origenTraits = "backend";
+      if (!Array.isArray(data.traits) || !data.traits.length) {
+        try {
+          data.traits = await fetchTraitsDirecto(url);
+          origenTraits = "hoja";
+        } catch (e) {
+          origenTraits = "ninguno";
+          data.errorTraits = e.message;
+        }
+      }
       S.url = url;
       store.set("tarpuy.url", url);
       construirModelo(data);
@@ -531,11 +554,13 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!filas()) throw new Error("La hoja 'fb' no tiene parcelas.");
       $("tp-empty").hidden = true;
       $("tp-workspace").hidden = false;
-      const aviso = data.version >= 2 ? "" : " · backend antiguo: actualiza Codigo.gs para formatos (categorías, fotos)";
+      const aviso = origenTraits === "ninguno"
+        ? ` · ⚠ sin formatos ni categorías (todo numérico): ${data.errorTraits}`
+        : origenTraits === "hoja" && !(data.version >= 2) ? " · fotos y audio requieren actualizar Codigo.gs" : "";
       const v = S.verificacion;
       const muestras = S.traits.reduce((a, t) => a + t.cols.length, 0);
       const resumen = `${filas()} parcelas · ${S.traits.length} variables · ${S.whens.length} momentos · ${muestras} columnas de muestra`;
-      setStatus("tarpuy-sync-status", resumen + aviso, v.problemas.length || data.version < 2 ? "warn" : "success");
+      setStatus("tarpuy-sync-status", resumen + aviso, v.problemas.length || origenTraits === "ninguno" ? "warn" : "success");
       const box = $("tp-verificacion");
       box.hidden = false;
       box.className = "verif " + (v.problemas.length ? "bad" : "good");
