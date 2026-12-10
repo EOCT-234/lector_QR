@@ -312,7 +312,7 @@ select:disabled { opacity: .7; }
 
 /* Lista de parcelas */
 #tp-plot-search { min-height: 42px; margin-bottom: 10px; }
-.plot-list { list-style: none; overflow-y: auto; max-height: 320px; margin: 0 -6px; padding: 0 6px; }
+.plot-list { position: relative; list-style: none; overflow-y: auto; max-height: 320px; margin: 0 -6px; padding: 0 6px; }
 .plot-item {
   width: 100%; display: grid; grid-template-columns: 1fr 52px 40px; align-items: center; gap: 10px;
   padding: 9px 10px; border-radius: 9px; text-align: left; font-size: 13px;

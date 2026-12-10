@@ -329,7 +329,13 @@ document.addEventListener("DOMContentLoaded", () => {
     const list = $("tp-plot-list");
     list.innerHTML = html || '<li class="muted small">Sin resultados</li>';
     const act = list.querySelector(".plot-item.active");
-    if (act && getComputedStyle($("tp-workspace").querySelector(".fb-plots")).display !== "none") act.scrollIntoView({ block: "nearest" });
+    // Desplaza SOLO la lista (no la pantalla): scrollIntoView movía toda la vista en celular/tablet
+    if (act) {
+      const arriba = act.offsetTop; // .plot-list es position:relative
+      const abajo = arriba + act.offsetHeight;
+      if (arriba < list.scrollTop) list.scrollTop = arriba;
+      else if (abajo > list.scrollTop + list.clientHeight) list.scrollTop = abajo - list.clientHeight;
+    }
   }
 
   function renderMatriz() {
