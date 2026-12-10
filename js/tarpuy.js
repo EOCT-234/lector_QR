@@ -91,6 +91,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     S.traits = [...grupos.values()];
+    S.verificacion = verificarTraits(data, grupos);
     S.traits.forEach((t) => t.cols.sort((a, b) => a.sample - b.sample));
     const num = (w) => (isNaN(parseFloat(w)) ? Infinity : parseFloat(w));
     S.whens = [...new Set(S.traits.map((t) => t.when))].sort((a, b) => num(a) - num(b) || String(a).localeCompare(b));
@@ -114,6 +115,39 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     if (!S.traitKey || traitActual().when !== S.when) S.traitKey = (traitsDelDia()[0] || {}).key || null;
     S.sample = primeraMuestraVacia();
+  }
+
+  /**
+   * Compara 'traits' ({trait}, {when}, {samples}) con las columnas de 'fb'.
+   * Cada trait debe tener las columnas TRAIT_WHEN_1 … TRAIT_WHEN_{samples}.
+   */
+  function verificarTraits(data, grupos) {
+    let esperados = (data.traits || []).map((t) => ({ trait: t.trait, when: String(t.when), samples: t.samples, nombre: t.nombre }));
+    if (!esperados.length) {
+      // backend antiguo: codigo = TRAIT_WHEN_SAMPLES
+      esperados = (data.variables || []).map((v) => {
+        const m = String(v.codigo || "").match(COL_RE);
+        return m && m[1].toUpperCase() !== "X" ? { trait: m[1], when: m[2], samples: parseInt(m[3], 10), nombre: String(v.nombre || "").trim() } : null;
+      }).filter(Boolean);
+    }
+    const problemas = [];
+    const vistos = new Set();
+    esperados.forEach((e) => {
+      const key = `${e.trait}_${e.when}`;
+      vistos.add(key);
+      const g = grupos.get(key);
+      if (!g) return problemas.push(`${e.nombre} (${key}): no tiene columnas en fb. Regenera fb en TARPUY.`);
+      const nums = g.cols.map((c) => c.sample);
+      const faltan = [];
+      for (let i = 1; i <= e.samples; i++) if (!nums.includes(i)) faltan.push(`${key}_${i}`);
+      const sobran = nums.filter((n) => n > e.samples).map((n) => `${key}_${n}`);
+      if (faltan.length) problemas.push(`${key}: traits pide ${e.samples} muestras, faltan en fb ${faltan.join(", ")}`);
+      if (sobran.length) problemas.push(`${key}: fb tiene columnas de más (${sobran.join(", ")}) que traits no indica`);
+    });
+    if (esperados.length) {
+      grupos.forEach((g, key) => { if (!vistos.has(key)) problemas.push(`${key}: columnas en fb sin trait en la hoja traits`); });
+    }
+    return { total: esperados.length, problemas };
   }
 
   function primeraMuestraVacia() {
@@ -152,7 +186,7 @@ document.addEventListener("DOMContentLoaded", () => {
   function renderWhen() {
     $("tp-when-tabs").innerHTML = S.whens.map((w) => {
       const n = S.traits.filter((t) => t.when === w).length;
-      return `<button type="button" role="tab" class="when-tab${w === S.when ? " active" : ""}" data-when="${escapeHtml(w)}" aria-selected="${w === S.when}">Día ${escapeHtml(w)}<small>${n} var</small></button>`;
+      return `<button type="button" role="tab" class="when-tab${w === S.when ? " active" : ""}" data-when="${escapeHtml(w)}" aria-selected="${w === S.when}">Momento ${escapeHtml(w)}<small>${n} var</small></button>`;
     }).join("");
   }
 
@@ -459,7 +493,17 @@ document.addEventListener("DOMContentLoaded", () => {
       $("tp-empty").hidden = true;
       $("tp-workspace").hidden = false;
       const aviso = data.version >= 2 ? "" : " · backend antiguo: actualiza Codigo.gs para formatos (categorías, fotos)";
-      setStatus("tarpuy-sync-status", `${filas()} parcelas · ${S.traits.length} variables · ${S.whens.length} evaluaciones${aviso}`, data.version >= 2 ? "success" : "warn");
+      const v = S.verificacion;
+      const muestras = S.traits.reduce((a, t) => a + t.cols.length, 0);
+      const resumen = `${filas()} parcelas · ${S.traits.length} variables · ${S.whens.length} momentos · ${muestras} columnas de muestra`;
+      setStatus("tarpuy-sync-status", resumen + aviso, v.problemas.length || data.version < 2 ? "warn" : "success");
+      const box = $("tp-verificacion");
+      box.hidden = false;
+      box.className = "verif " + (v.problemas.length ? "bad" : "good");
+      box.innerHTML = v.problemas.length
+        ? `<summary>traits ↔ fb: ${v.problemas.length} diferencia(s)</summary><ul>${v.problemas.map((p) => `<li>${escapeHtml(p)}</li>`).join("")}</ul>`
+        : `<summary>traits ↔ fb verificado: ${v.total} traits, cada uno con sus columnas {trait}_{when}_1…{samples}</summary>
+           <ul>${S.traits.map((t) => `<li><b>${escapeHtml(t.trait)}</b> ${escapeHtml(t.nombre)} · momento ${escapeHtml(t.when)} · ${t.cols.length} muestra(s): ${escapeHtml(t.cols[0].name)}${t.cols.length > 1 ? " … " + escapeHtml(t.cols[t.cols.length - 1].name) : ""}</li>`).join("")}</ul>`;
       render();
     } catch (err) {
       setStatus("tarpuy-sync-status", err.message || "Error al sincronizar.", "error");

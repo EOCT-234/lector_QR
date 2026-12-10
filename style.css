@@ -217,6 +217,11 @@ select:disabled { opacity: .7; }
 /* ===================== TARPUY ===================== */
 .empty { text-align: center; padding: 48px 20px; color: var(--ink-3); }
 .empty svg { width: 46px; height: 46px; color: var(--green-600); margin-bottom: 10px; }
+.verif { margin-top: 10px; font-size: 13.5px; border-radius: var(--radius-sm); padding: 10px 12px; }
+.verif summary { cursor: pointer; font-weight: 650; }
+.verif ul { margin: 8px 0 0 18px; display: grid; gap: 3px; }
+.verif.good { background: var(--green-50); color: var(--green-900); }
+.verif.bad { background: var(--amber-bg); color: #7a4f0f; }
 .ajustes { margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--line); }
 
 .fb-layout { display: flex; flex-direction: column; }
