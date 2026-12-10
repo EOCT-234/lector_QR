@@ -1,5 +1,7 @@
 document.addEventListener("DOMContentLoaded", () => {
-  // Elementos de la pestaña Inicio
+  /* =========================================
+     1. REFERENCIAS DEL DOM (BLOQUES 1 Y 3)
+     ========================================= */
   const btnCrearHoja = document.getElementById("btn-crear-hoja");
   const btnCopiarEnlace = document.getElementById("btn-copiar-enlace");
   const btnSubirVariables = document.getElementById("btn-subir-variables");
@@ -7,44 +9,37 @@ document.addEventListener("DOMContentLoaded", () => {
   const textareaVariables = document.getElementById("variables-textarea");
   const inicioStatus = document.getElementById("inicio-status");
 
-  // Elementos de la pestaña Google Sheets
   const sheetUrlInput = document.getElementById("sheet-url");
   const btnCargarVariables = document.getElementById("btn-cargar-variables");
   const variableSelect = document.getElementById("variable-select");
   const evaluationForm = document.getElementById("evaluation-form");
   const sheetsStatus = document.getElementById("sheets-status");
 
-  // Navegación por pestañas
-  const tabButtons = document.querySelectorAll(".tab-button");
-  const tabContents = document.querySelectorAll(".tab-content");
+  const disenoSelect = document.getElementById("diseno-select");
+  const camposDca = document.getElementById("campos-dca");
+  const camposDbca = document.getElementById("campos-dbca");
+  const repeticionInput = document.getElementById("repeticion-input");
+  const tratamientoDcaInput = document.getElementById("tratamiento-dca-input");
+  const tratamientoDbcaInput = document.getElementById("tratamiento-dbca-input");
+  const bloqueInput = document.getElementById("bloque-input");
 
-  tabButtons.forEach((button) => {
-    button.addEventListener("click", async () => {
-      const targetTab = button.getAttribute("data-tab");
+  /* =========================================
+     2. COMPORTAMIENTO DE INTERFAZ (DCA/DBCA Y TEXTAREA)
+     ========================================= */
+  if (disenoSelect) {
+    disenoSelect.addEventListener("change", () => {
+      const esDbca = disenoSelect.value === "DBCA";
 
-      tabButtons.forEach((btn) => btn.classList.remove("active"));
-      tabContents.forEach((content) => content.classList.remove("active"));
+      if (camposDca) camposDca.style.display = esDbca ? "none" : "block";
+      if (camposDbca) camposDbca.style.display = esDbca ? "block" : "none";
 
-      button.classList.add("active");
-      const activeContent = document.getElementById(targetTab);
-      if (activeContent) {
-        activeContent.classList.add("active");
-      }
-
-      // Control de encendido/apagado automático de la cámara según la pestaña activa
-      if (targetTab === "qr-tab") {
-        if (typeof startQRScanner === "function") {
-          startQRScanner();
-        }
-      } else {
-        if (typeof stopQRScanner === "function") {
-          await stopQRScanner();
-        }
-      }
+      if (repeticionInput) repeticionInput.required = !esDbca;
+      if (tratamientoDcaInput) tratamientoDcaInput.required = !esDbca;
+      if (tratamientoDbcaInput) tratamientoDbcaInput.required = esDbca;
+      if (bloqueInput) bloqueInput.required = esDbca;
     });
-  });
+  }
 
-  // Auto-ajuste de altura para el textarea de variables
   if (textareaVariables) {
     textareaVariables.addEventListener("input", function () {
       this.style.height = "auto";
@@ -52,7 +47,9 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // EVENTO 1: Crear Hoja de Trabajo
+  /* =========================================
+     3. CREAR LIBRO DE TRABAJO EN BLANCO
+     ========================================= */
   if (btnCrearHoja) {
     btnCrearHoja.addEventListener("click", async () => {
       inicioStatus.textContent = "Creando hoja de trabajo en Google Drive...";
@@ -64,7 +61,6 @@ document.addEventListener("DOMContentLoaded", () => {
         if (result && result.sheetUrl) {
           inputNuevoEnlace.value = result.sheetUrl;
 
-          // Autocompleta el campo en la pestaña Google Sheets
           if (sheetUrlInput) {
             sheetUrlInput.value = result.sheetUrl;
           }
@@ -79,7 +75,9 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // EVENTO 2: Copiar Enlace
+  /* =========================================
+     4. COPIAR ENLACE AL PORTAPAPELES
+     ========================================= */
   if (btnCopiarEnlace) {
     btnCopiarEnlace.addEventListener("click", () => {
       const enlace = inputNuevoEnlace ? inputNuevoEnlace.value.trim() : "";
@@ -97,7 +95,6 @@ document.addEventListener("DOMContentLoaded", () => {
           inicioStatus.className = "status-message success";
         })
         .catch(() => {
-          // Respaldo para navegadores que restringen clipboard API
           inputNuevoEnlace.select();
           document.execCommand("copy");
           inicioStatus.textContent = "¡Enlace copiado al portapapeles!";
@@ -106,7 +103,9 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-// EVENTO 3: Subir Variables (con código de 4 letras)
+  /* =========================================
+     5. SUBIR VARIABLES MASIVAS ('descriptores')
+     ========================================= */
   if (btnSubirVariables) {
     btnSubirVariables.addEventListener("click", async () => {
       const sheetUrl = inputNuevoEnlace ? inputNuevoEnlace.value.trim() : "";
@@ -124,28 +123,18 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
-      // Convertir cada línea en { variable, codigo }
       const listaVariables = texto
         .split("\n")
         .map((v) => v.trim())
-        .filter(Boolean)
-        .map((nombre) => {
-          // Elimina espacios internos opcionalmente o toma directo los 4 primeros caracteres
-          const limpio = nombre.replace(/\s+/g, ""); 
-          const codigo = limpio.substring(0, 4).toUpperCase();
-          return {
-            variable: nombre,
-            codigo: codigo
-          };
-        });
+        .filter(Boolean);
 
-      inicioStatus.textContent = "Subiendo variables y códigos a Google Sheets...";
+      inicioStatus.textContent = "Subiendo variables y abreviaturas a Google Sheets...";
       inicioStatus.className = "status-message info";
       btnSubirVariables.disabled = true;
 
       try {
         await addMultipleVariablesToSheet(sheetUrl, listaVariables);
-        inicioStatus.textContent = `¡Se subieron ${listaVariables.length} variables con sus códigos!`;
+        inicioStatus.textContent = `¡Se subieron ${listaVariables.length} variables correctamente!`;
         inicioStatus.className = "status-message success";
         textareaVariables.value = "";
         textareaVariables.style.height = "auto";
@@ -157,7 +146,10 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
   }
-  // EVENTO 4: Cargar Variables en la pestaña Google Sheets
+
+  /* =========================================
+     6. SINCRONIZAR VARIABLES AL SELECTOR
+     ========================================= */
   if (btnCargarVariables) {
     btnCargarVariables.addEventListener("click", async () => {
       const url = sheetUrlInput ? sheetUrlInput.value.trim() : "";
@@ -168,7 +160,7 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
-      sheetsStatus.textContent = "Cargando variables...";
+      sheetsStatus.textContent = "Sincronizando variables...";
       sheetsStatus.className = "status-message info";
 
       try {
@@ -181,11 +173,13 @@ document.addEventListener("DOMContentLoaded", () => {
           return;
         }
 
-variables.forEach((item) => {
+        variables.forEach((item) => {
           const option = document.createElement("option");
           if (typeof item === "object" && item !== null) {
-            option.value = item.codigo;
-            option.textContent = `${item.variable} (${item.codigo})`;
+            const cod = item.codigo || item.abreviatura || item.abrev || "";
+            const nom = item.variable || item.descriptor || item.nombre || "";
+            option.value = cod || nom;
+            option.textContent = cod ? `${nom} (${cod})` : nom;
           } else {
             option.value = item;
             option.textContent = item;
@@ -193,25 +187,35 @@ variables.forEach((item) => {
           variableSelect.appendChild(option);
         });
 
-        sheetsStatus.textContent = `¡Se cargaron ${variables.length} variables correctamente!`;
+        sheetsStatus.textContent = `¡Se sincronizaron ${variables.length} variables correctamente!`;
         sheetsStatus.className = "status-message success";
       } catch (error) {
-        sheetsStatus.textContent = "Error al cargar variables: " + error.message;
+        sheetsStatus.textContent = "Error al sincronizar variables: " + error.message;
         sheetsStatus.className = "status-message error";
       }
     });
   }
 
-  // EVENTO 5: Guardar Registro (Formulario de 4 Campos)
+  /* =========================================
+     7. GUARDAR REGISTRO EN GOOGLE SHEETS (DCA / DBCA)
+     ========================================= */
   if (evaluationForm) {
     evaluationForm.addEventListener("submit", async (e) => {
       e.preventDefault();
 
+      const diseno = disenoSelect ? disenoSelect.value : "DCA";
+      const esDbca = diseno === "DBCA";
+
       const data = {
         sheetUrl: sheetUrlInput ? sheetUrlInput.value.trim() : "",
         accesion: document.getElementById("accesion-input").value.trim(),
+        diseno: diseno,
         variable: variableSelect ? variableSelect.value : "",
-        repeticion: document.getElementById("repeticion-input").value.trim(),
+        repeticion: !esDbca && repeticionInput ? repeticionInput.value.trim() : "",
+        tratamiento: esDbca
+          ? (tratamientoDbcaInput ? tratamientoDbcaInput.value.trim() : "")
+          : (tratamientoDcaInput ? tratamientoDcaInput.value.trim() : ""),
+        bloque: esDbca && bloqueInput ? bloqueInput.value.trim() : "",
         medicion: document.getElementById("medicion-input").value.trim()
       };
 
@@ -223,7 +227,6 @@ variables.forEach((item) => {
         sheetsStatus.textContent = "¡Registro guardado exitosamente!";
         sheetsStatus.className = "status-message success";
 
-        // Limpiar el campo de medición para agilizar la siguiente captura
         document.getElementById("medicion-input").value = "";
       } catch (error) {
         sheetsStatus.textContent = "Error al guardar el registro: " + error.message;
