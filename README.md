@@ -40,6 +40,8 @@ lector_QR/
 - Botón de filtro (ej. "3/11"): elegir qué variables evaluar (por momento o una por una); las demás se ocultan sin tocar sus datos.
 - En el mismo panel, los números debajo de cada variable eligen qué muestras evaluar (ej. solo 1 y 2 de 5).
 - Orden al completar una variable: "siguiente parcela, misma variable" o "siguiente variable, misma parcela".
+- Fotos y audio se guardan en el propio celular (sin Drive ni cuenta); en `fb` va el nombre del archivo.
+  En ⚙ → "Descargar fotos (ZIP)" baja todo en una carpeta con el nombre del libro.
 - Cada valor se guarda al instante (✓ guardado · ☁ en cola sin señal · ! error).
 - Celular: parcela fija arriba, teclado fijo abajo; lista de parcelas y matriz en paneles deslizables.
 

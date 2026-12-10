@@ -349,14 +349,12 @@ document.addEventListener("DOMContentLoaded", () => {
     } else if (f === "text") {
       box.innerHTML = textoLibre(actual);
     } else if (f === "photo") {
-      box.innerHTML = `
-        ${actual ? `<a class="photo-link" href="${escapeHtml(actual)}" target="_blank" rel="noopener">Ver foto guardada</a>` : ""}
+      box.innerHTML = `${vistaArchivo(actual, col.name, true)}
         <label class="btn primary block lg photo-btn"><svg><use href="#i-camera"/></svg>${actual ? "Reemplazar foto" : "Tomar foto"}
           <input type="file" id="tp-photo" accept="image/*" capture="environment" hidden></label>`;
     } else if (f === "audio") {
       const grabando = !!(S.rec && S.rec.state === "recording");
-      box.innerHTML = `
-        ${actual ? `<a class="photo-link" href="${escapeHtml(actual)}" target="_blank" rel="noopener">Escuchar audio guardado</a>` : ""}
+      box.innerHTML = `${vistaArchivo(actual, col.name, false)}
         <button type="button" class="btn ${grabando ? "rec" : "primary"} block lg" data-key="rec">${grabando ? "■ Detener y guardar" : actual ? "● Grabar de nuevo" : "● Grabar audio"}</button>
         ${grabando ? '<p class="muted small center">Grabando… habla cerca del micrófono</p>' : ""}`;
     } else if (f === "location") {
@@ -598,30 +596,89 @@ document.addEventListener("DOMContentLoaded", () => {
 
   async function subirFoto(file) {
     try {
-      const base64 = await comprimirImagen(file, 1280, 0.72);
-      await subirArchivo(base64, "image/jpeg", "Foto");
+      const blob = await comprimirImagen(file, 1280, 0.72);
+      await subirArchivo(blob, "image/jpeg", "Foto");
     } catch (err) {
       linea("⚠ Foto: " + err.message, "error");
     }
   }
 
-  /** Sube foto o audio a Drive (carpeta 'Panpa - Fotos') y escribe el enlace en la celda de fb. */
-  async function subirArchivo(base64, mimeType, etiqueta) {
+  /* ---------------- fotos y audio guardados en el teléfono ---------------- */
+  const idCorto = () => ((S.url.match(/\/d\/([a-zA-Z0-9_-]+)/) || [])[1] || "").slice(0, 10);
+  /** Nombre de la carpeta: el que escribió el usuario, o el del libro (hoja info), o uno genérico. */
+  const carpetaFotos = () => store.get("tarpuy.carpetas", {})[S.url] || S.nombreLibro || store.get("tarpuy.nombres", {})[S.url] || `Panpa_${idCorto()}`;
+
+  /** Vista previa de lo guardado en la muestra activa (se llena después, leyendo del teléfono). */
+  let urlPrevia = null;
+  function vistaArchivo(actual, colName, esFoto) {
+    if (!actual) return `<p class="drive-aviso">Se guarda en este teléfono · carpeta «<span data-no-i18n>${escapeHtml(carpetaFotos())}</span>»</p>`;
+    if (/^https?:\/\//i.test(actual)) {
+      return `<a class="photo-link" href="${escapeHtml(actual)}" target="_blank" rel="noopener">${esFoto ? "Ver foto guardada" : "Escuchar audio guardado"}</a>`;
+    }
+    const k = claveFila(S.row);
+    Fotos.obtener(S.url, k, colName).then((rec) => {
+      const box = $("tp-media-prev");
+      if (!box || box.dataset.celda !== `${k}|${colName}`) return;
+      if (urlPrevia) URL.revokeObjectURL(urlPrevia);
+      if (!rec) { box.innerHTML = `<p class="drive-aviso">Este archivo se tomó en otro dispositivo.</p>`; return; }
+      urlPrevia = URL.createObjectURL(rec.blob);
+      box.innerHTML = esFoto
+        ? `<a href="${urlPrevia}" target="_blank" rel="noopener"><img class="media-prev" src="${urlPrevia}" alt=""></a>`
+        : `<audio class="media-prev" controls src="${urlPrevia}"></audio>`;
+    }).catch(() => {});
+    return `<div id="tp-media-prev" class="media-box" data-celda="${escapeHtml(k)}|${escapeHtml(colName)}"></div>
+      <p class="drive-aviso" data-no-i18n>${escapeHtml(actual)}</p>`;
+  }
+
+  /** Panel en ajustes: cuántos archivos hay en el teléfono, nombre de carpeta, descargar ZIP, borrar. */
+  async function renderFotosLocal() {
+    const box = $("tp-fotos-local");
+    if (!box || !S.url) return;
+    const r = await Fotos.resumen(S.url).catch(() => ({ n: 0, bytes: 0 }));
+    box.innerHTML = `<p class="label">Fotos y audio guardados en este teléfono</p>
+      <label class="small muted" for="tp-carpeta">Nombre de la carpeta</label>
+      <input id="tp-carpeta" value="${escapeHtml(carpetaFotos())}">
+      <p class="small muted">${r.n} archivo(s) · ${r.bytes < 1048576 ? Math.round(r.bytes / 1024) + " KB" : (r.bytes / 1048576).toFixed(1) + " MB"}</p>
+      <div class="btn-row">
+        <button type="button" class="btn sm" id="tp-zip" ${r.n ? "" : "disabled"}><svg><use href="#i-download"/></svg>Descargar fotos (ZIP)</button>
+        <button type="button" class="btn sm ghost" id="tp-borrar-fotos" ${r.n ? "" : "disabled"}>Borrar del teléfono</button>
+      </div>`;
+  }
+  window.addEventListener("panpa:archivos", () => renderFotosLocal());
+  document.addEventListener("change", (e) => {
+    if (e.target.id !== "tp-carpeta") return;
+    const c = store.get("tarpuy.carpetas", {});
+    const v = e.target.value.trim();
+    if (v) c[S.url] = v; else delete c[S.url];
+    store.set("tarpuy.carpetas", c);
+    renderFotosLocal();
+  });
+  document.addEventListener("click", async (e) => {
+    if (e.target.closest("#tp-zip")) {
+      try {
+        const r = await Fotos.descargarZip(S.url, carpetaFotos());
+        toast(I18N.t(`${r.n} archivo(s) descargados en ${r.archivo}`), "success");
+      } catch (err) { toast(err.message, "error"); }
+    } else if (e.target.closest("#tp-borrar-fotos")) {
+      const { n } = await Fotos.resumen(S.url);
+      if (!confirm(I18N.t(`¿Borrar ${n} foto(s) y audio(s) de este teléfono? Descárgalos antes en ZIP. Las celdas de fb no cambian.`))) return;
+      await Fotos.borrarLibro(S.url);
+      toast(I18N.t(`${n} archivo(s) borrados del teléfono`));
+      if (S.traits.length) renderEntry();
+    }
+  });
+
+  /** Foto/audio -> se guarda en el teléfono y el nombre del archivo va a la celda de fb. */
+  async function subirArchivo(blob, mimeType, etiqueta) {
     const t = traitActual();
     const col = t.cols[S.sample];
-    const r = S.row;
-    const k = claveFila(r);
-    if (!navigator.onLine) return toast(`${etiqueta}: se requiere conexión para subir a Drive.`, "error");
-    linea(`Subiendo ${etiqueta.toLowerCase()} de ${k}…`, "info");
+    const k = claveFila(S.row);
     try {
-      const res = await saveFotoTarpuy({ sheetUrl: S.url, colClaveIndex: S.keyCol, valorQr: k, variable: col.name, base64, mimeType });
-      S.matriz[r][col.idx] = res.url;
-      S.estado[`${k}|${col.name}`] = "ok";
-      guardarCache();
-      linea(`✓ ${k}: ${etiqueta.toLowerCase()} guardado en ${col.name}`, "ok");
-      confirmarSinGuardar();
+      const nombre = await Fotos.guardar({ sheetUrl: S.url, qr: k, col: col.name, blob, mime: mimeType, carpeta: carpetaFotos() });
+      if (claveFila(S.row) !== k || traitActual().cols[S.sample].name !== col.name) return; // el usuario se movió
+      confirmar(nombre);
     } catch (err) {
-      linea(`⚠ ${etiqueta}: ${err.message} (¿Codigo.gs actualizado?)`, "error");
+      linea(`⚠ ${etiqueta}: ${err.message}`, "error");
     }
   }
 
@@ -638,8 +695,7 @@ document.addEventListener("DOMContentLoaded", () => {
         S.rec = null;
         renderEntry();
         const blob = new Blob(partes, { type: rec.mimeType || "audio/webm" });
-        const base64 = await new Promise((ok) => { const fr = new FileReader(); fr.onload = () => ok(fr.result.split(",")[1]); fr.readAsDataURL(blob); });
-        subirArchivo(base64, blob.type.split(";")[0], "Audio");
+        subirArchivo(blob, blob.type.split(";")[0], "Audio");
       };
       S.rec = rec;
       rec.start();
@@ -647,11 +703,6 @@ document.addEventListener("DOMContentLoaded", () => {
     } catch (err) {
       toast("Micrófono: " + err.message, "error");
     }
-  }
-  function confirmarSinGuardar() {
-    const t = traitActual();
-    if ($("tp-auto-avance").checked && S.sample < t.cols.length - 1) S.sample++;
-    render();
   }
 
   function comprimirImagen(file, max, calidad) {
@@ -664,7 +715,7 @@ document.addEventListener("DOMContentLoaded", () => {
         c.height = Math.round(img.height * esc);
         c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
         URL.revokeObjectURL(img.src);
-        resolve(c.toDataURL("image/jpeg", calidad).split(",")[1]);
+        c.toBlob((b) => (b ? resolve(b) : reject(new Error("Imagen no válida"))), "image/jpeg", calidad);
       };
       img.onerror = () => reject(new Error("Imagen no válida"));
       img.src = URL.createObjectURL(file);
@@ -719,6 +770,16 @@ document.addEventListener("DOMContentLoaded", () => {
       S.url = url;
       store.set("tarpuy.url", url);
       S.ultimoData = data;
+      // Nombre del libro para la carpeta de fotos (backend nuevo o hoja 'info')
+      const guardarNombre = (n) => {
+        if (!n) return;
+        S.nombreLibro = n;
+        const ns = store.get("tarpuy.nombres", {}); ns[url] = n; store.set("tarpuy.nombres", ns);
+        renderFotosLocal();
+      };
+      if (S.urlNombre !== url) { S.nombreLibro = ""; S.urlNombre = url; }
+      if (data.nombre) guardarNombre(data.nombre);
+      else if (!desdeCache) fetchNombreLibro(url).then(guardarNombre);
       construirModelo(data);
       if (!desdeCache) guardarCache();
       if (!S.traits.length) throw new Error("No se encontraron columnas TRAIT_WHEN_SAMPLE en 'fb'.");
@@ -727,7 +788,7 @@ document.addEventListener("DOMContentLoaded", () => {
       $("tp-workspace").hidden = false;
       const aviso = origenTraits === "ninguno"
         ? ` · ⚠ sin formatos ni categorías (todo numérico): ${data.errorTraits}`
-        : origenTraits === "hoja" && !(data.version >= 2) ? " · fotos y audio requieren actualizar Codigo.gs" : "";
+        : "";
       const v = S.verificacion;
       const muestras = S.traits.reduce((a, t) => a + t.todas.length, 0);
       const resumen = `${filas()} parcelas · ${S.traits.length} variables · ${S.whens.length} momentos · ${muestras} columnas de muestra`
@@ -743,6 +804,7 @@ document.addEventListener("DOMContentLoaded", () => {
       $("tp-compact-text").textContent = `${filas()} parcelas · ${S.traits.length} variables${desdeCache ? " · copia local" : ""}`;
       $("tp-compact").classList.toggle("warn", !!(v.problemas.length || origenTraits === "ninguno" || desdeCache));
       mostrarSetup(false);
+      renderFotosLocal();
       render();
       if (desdeCache) toast("Sin señal: usando la copia guardada en el teléfono");
     } catch (err) {

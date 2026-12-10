@@ -103,6 +103,7 @@ document.addEventListener("DOMContentLoaded", () => {
   Cola.notificar();
   Cola.procesar();
 
+
   /* ======================= APP INSTALABLE (PWA) ======================= */
   if ("serviceWorker" in navigator && location.protocol !== "file:") {
     navigator.serviceWorker.register("./sw.js").catch((e) => console.warn("Service worker:", e));

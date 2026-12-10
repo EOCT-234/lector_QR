@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-  <link rel="stylesheet" href="style.css?v=35">
+  <link rel="stylesheet" href="style.css?v=39">
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
 </head>
 
@@ -262,6 +262,7 @@
               </div>
               <label class="switch"><input type="checkbox" id="tp-auto-avance" checked><span>Avanzar automáticamente a la siguiente muestra / parcela</span></label>
               <label class="switch"><input type="checkbox" id="tp-solo-pendientes"><span>Saltar parcelas ya completas para esta variable</span></label>
+              <div id="tp-fotos-local" class="fotos-local"></div>
             </div>
             <div id="tarpuy-sync-status" class="status"></div>
             <details id="tp-verificacion" class="verif" hidden></details>
@@ -382,10 +383,11 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="js/i18n.js?v=35"></script>
-  <script src="js/sheets.js?v=35"></script>
-  <script src="js/qrScanner.js?v=35"></script>
-  <script src="js/main.js?v=35"></script>
-  <script src="js/tarpuy.js?v=35"></script>
+  <script src="js/i18n.js?v=39"></script>
+  <script src="js/sheets.js?v=39"></script>
+  <script src="js/fotos.js?v=39"></script>
+  <script src="js/qrScanner.js?v=39"></script>
+  <script src="js/main.js?v=39"></script>
+  <script src="js/tarpuy.js?v=39"></script>
 </body>
 </html>

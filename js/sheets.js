@@ -143,6 +143,33 @@ function fetchTraitsDirecto(sheetUrl) {
 }
 
 /**
+ * Nombre del libro para la carpeta de fotos, leído de la hoja 'info' de TARPUY
+ * (SHORT TITLE, TITLE o PROJECT). Devuelve "" si no se puede leer.
+ */
+function fetchNombreLibro(sheetUrl) {
+  const m = String(sheetUrl || "").match(/\/d\/([a-zA-Z0-9_-]+)/);
+  if (!m) return Promise.resolve("");
+  return new Promise((resolve) => {
+    const cb = "gvizi_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    const script = document.createElement("script");
+    const fin = (v) => { clearTimeout(timer); delete window[cb]; script.remove(); resolve(v); };
+    const timer = setTimeout(() => fin(""), 15000);
+    window[cb] = (resp) => {
+      if (!resp || resp.status !== "ok") return fin("");
+      const filas = {};
+      [{ c: resp.table.cols.map((c) => ({ v: c.label })) }, ...resp.table.rows].forEach((f) => {
+        const k = f.c && f.c[0] && f.c[0].v, v = f.c && f.c[1] && f.c[1].v;
+        if (k && v !== null && v !== undefined && String(v).trim()) filas[String(k).trim().toUpperCase()] = String(v).trim();
+      });
+      fin(filas["SHORT TITLE"] || filas["TITLE"] || filas["PROJECT"] || "");
+    };
+    script.onerror = () => fin("");
+    script.src = `https://docs.google.com/spreadsheets/d/${m[1]}/gviz/tq?tqx=out:json;responseHandler:${cb}&sheet=info&headers=0`;
+    document.body.appendChild(script);
+  });
+}
+
+/**
  * Guarda varias celdas de una parcela. Si el backend desplegado aún no
  * tiene 'guardarLoteTarpuy' (versión antigua) cae a una llamada por celda.
  */

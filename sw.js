@@ -7,18 +7,19 @@
    - Las llamadas a Google (Apps Script / Sheets) NO se interceptan.
    Al publicar cambios grandes, sube VERSION.
    ========================================================= */
-const VERSION = "panpa-v36";
+const VERSION = "panpa-v40";
 const LIB_QR = "https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js";
 
 const PRECACHE = [
   "./",
   "./index.html",
-  "./style.css?v=35",
-  "./js/i18n.js?v=35",
-  "./js/sheets.js?v=35",
-  "./js/qrScanner.js?v=35",
-  "./js/main.js?v=35",
-  "./js/tarpuy.js?v=35",
+  "./style.css?v=39",
+  "./js/i18n.js?v=39",
+  "./js/sheets.js?v=39",
+  "./js/fotos.js?v=39",
+  "./js/qrScanner.js?v=39",
+  "./js/main.js?v=39",
+  "./js/tarpuy.js?v=39",
   "./manifest.webmanifest",
   "./icons/icon-maskable-512.png",
   "./icons/apple-touch-icon.png",

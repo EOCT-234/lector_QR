@@ -19,12 +19,12 @@
      guardarLoteTarpuy         -> escribe VARIAS celdas de una parcela en 'fb'
    Acciones POST (fetch, body JSON en text/plain):
      guardarFotoTarpuy         -> sube foto/audio a Drive y escribe el enlace en 'fb'
+                                  (carpeta con el MISMO NOMBRE del Sheet, junto al Sheet)
      guardarLoteTarpuy         -> igual que GET, para lotes grandes
    ===================================================================== */
 
 // Plantilla opcional para "crear_copia". Si no es accesible se crea un libro en blanco.
 const ID_PLANTILLA_ORIGINAL = "1Jufv2cunUgPpIKFADwijAQZ4XEN7e_XWztXH5hYypoY";
-const CARPETA_FOTOS = "Panpa - Fotos";
 const HEADERS_REGISTRO_BASE = ["Accesión", "Diseño", "Tratamiento", "Repetición", "Bloque"];
 
 /* ---------------------------------------------------------------------
@@ -295,6 +295,7 @@ function obtenerEstadoTarpuy(p) {
   return {
     status: "success",
     version: 2,
+    nombre: ss.getName(),
     traits: traits,
     encabezados: headers.map((n, i) => ({ index: i, nombre: n })),
     colQrcodeIndex: colQrcodeIndex,
@@ -347,10 +348,46 @@ function guardarLoteTarpuy(p) {
   return { status: "success", fila: r.fila, celdas: r.celdas, message: `${r.celdas.length} valor(es) guardado(s)` };
 }
 
+/**
+ * Carpeta de fotos/audio del libro: se llama igual que el Sheet y se crea en la
+ * misma carpeta de Drive donde está el Sheet (si no hay permiso ahí, en "Mi unidad").
+ * Se recuerda por ID del libro, así que sigue usándose aunque renombres el Sheet.
+ */
+function carpetaDelLibro(ss) {
+  const props = PropertiesService.getScriptProperties();
+  const clave = "carpeta_" + ss.getId();
+  const guardada = props.getProperty(clave);
+  if (guardada) {
+    try {
+      const c = DriveApp.getFolderById(guardada);
+      if (!c.isTrashed()) return c;
+    } catch (e) { /* borrada o sin acceso: se crea otra */ }
+  }
+
+  const nombre = limpiar(ss.getName()) || "Panpa - Fotos";
+  let padre = null;
+  try {
+    const padres = DriveApp.getFileById(ss.getId()).getParents();
+    if (padres.hasNext()) padre = padres.next();
+  } catch (e) { /* sin acceso al archivo en Drive */ }
+
+  let carpeta = null;
+  for (const base of [padre, DriveApp.getRootFolder()]) {
+    if (!base) continue;
+    try {
+      const existentes = base.getFoldersByName(nombre);
+      carpeta = existentes.hasNext() ? existentes.next() : base.createFolder(nombre);
+      break;
+    } catch (e) { /* sin permiso para crear aquí: probar en Mi unidad */ }
+  }
+  if (!carpeta) throw new Error("No se pudo crear la carpeta de fotos en Drive.");
+  props.setProperty(clave, carpeta.getId());
+  return carpeta;
+}
+
 function guardarFotoTarpuy(p) {
   if (!p.base64) throw new Error("No se recibió la imagen.");
-  const carpetas = DriveApp.getFoldersByName(CARPETA_FOTOS);
-  const carpeta = carpetas.hasNext() ? carpetas.next() : DriveApp.createFolder(CARPETA_FOTOS);
+  const carpeta = carpetaDelLibro(abrirLibro(p.sheetUrl));
   const mime = p.mimeType || "image/jpeg";
   const ext = { "image/jpeg": "jpg", "image/png": "png", "audio/webm": "webm", "audio/ogg": "ogg", "audio/mp4": "m4a", "audio/mpeg": "mp3" }[mime] || "bin";
   const nombre = `${limpiar(p.valorQr)}_${limpiar(p.variable)}.${ext}`;
@@ -359,7 +396,7 @@ function guardarFotoTarpuy(p) {
   try { archivo.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (e) {}
   const v = {}; v[p.variable] = archivo.getUrl();
   escribirCeldasFb(p.sheetUrl, p.colClaveIndex, p.valorQr, v);
-  return { status: "success", url: archivo.getUrl(), message: "Foto guardada" };
+  return { status: "success", url: archivo.getUrl(), carpeta: carpeta.getName(), carpetaUrl: carpeta.getUrl(), message: "Foto guardada" };
 }
 
 /* ---------------------------------------------------------------------

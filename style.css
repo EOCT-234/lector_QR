@@ -91,6 +91,14 @@ small { font-size: .78em; }
   border-radius: 16px; background: var(--amber-bg); color: var(--amber); font-weight: 700; font-size: 13px;
 }
 .cola-pill svg { width: 16px; height: 16px; }
+.drive-aviso { font-size: 12.5px; color: var(--ink-3); margin: 0 0 8px; text-align: center; }
+.drive-aviso[data-no-i18n] { word-break: break-all; font-family: ui-monospace, monospace; font-size: 11.5px; }
+.media-box { display: flex; justify-content: center; margin-bottom: 6px; }
+.media-prev { max-width: 100%; max-height: 150px; border-radius: 10px; border: 1px solid var(--line); }
+audio.media-prev { width: 100%; border: 0; }
+.fotos-local { display: grid; gap: 6px; padding-top: 8px; border-top: 1px dashed var(--line); }
+.fotos-local .label, .fotos-local p { margin: 0; }
+.fotos-local .btn svg { width: 16px; height: 16px; }
 
 .net-pill { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink-3); }
 .net-pill .dot { width: 8px; height: 8px; border-radius: 50%; background: #3cb054; box-shadow: 0 0 0 3px rgba(60, 176, 84, .18); }

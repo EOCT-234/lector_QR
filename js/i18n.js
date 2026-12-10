@@ -141,16 +141,26 @@ const I18N = (() => {
     "No se pudo leer 'traits': comparte el libro con enlace o actualiza Codigo.gs.": "Could not read 'traits': share the book by link or update Codigo.gs.",
     "No se pudo leer 'traits' (tiempo agotado).": "Could not read 'traits' (timed out).",
     "Sin señal: guardado en el dispositivo, se enviará al reconectar.": "Offline: saved on the device, it will be sent when reconnected.",
-    "Guardado en fb": "Saved in fb", "Foto guardada": "Photo saved", "Imagen no válida": "Invalid image"
+    "Guardado en fb": "Saved in fb",
+    "Fotos y audio guardados en este teléfono": "Photos and audio saved on this phone", "Nombre de la carpeta": "Folder name",
+    "Descargar fotos (ZIP)": "Download photos (ZIP)", "Borrar del teléfono": "Delete from phone",
+    "Se guarda en este teléfono · carpeta «": "Saved on this phone · folder «", "»": "»",
+    "Este archivo se tomó en otro dispositivo.": "This file was taken on another device.",
+    "No hay fotos ni audios guardados en este teléfono para este libro.": "There are no photos or audio saved on this phone for this book.",
+    "No se pudo guardar en el teléfono (¿memoria llena?).": "Could not save on the phone (is storage full?).", "No se pudo crear la carpeta de fotos en Drive.": "Could not create the photos folder in Drive.", "Foto guardada": "Photo saved", "Imagen no válida": "Invalid image"
   };
 
   // Plantillas con datos: {x} captura cualquier texto (que también se intenta traducir)
   const PATRONES = [
+    ["{n} archivo(s) · {x}", "{n} file(s) · {x}"], ["{n} archivo(s) descargados en {x}", "{n} file(s) downloaded to {x}"],
+    ["{n} archivo(s) borrados del teléfono", "{n} file(s) deleted from the phone"],
+    ["¿Borrar {n} foto(s) y audio(s) de este teléfono? Descárgalos antes en ZIP. Las celdas de fb no cambian.", "Delete {n} photo(s) and audio file(s) from this phone? Download them as ZIP first. The fb cells do not change."],
+    ["⚠ {x}: falta publicar la versión nueva de Codigo.gs (Implementar → Gestionar implementaciones → Nueva versión)", "⚠ {x}: the new version of Codigo.gs is not deployed yet (Deploy → Manage deployments → New version)"],
     ["{n} de {m} muestras", "{n} of {m} samples"],
     ["{n} parcelas", "{n} plots"], ["{n} variables", "{n} variables"], ["{n} momentos", "{n} timepoints"],
     ["{n} columnas de muestra", "{n} sample columns"], ["{n} muestras", "{n} samples"], ["{n} muestra", "{n} sample"],
     ["{n} muestra(s): {x}", "{n} sample(s): {x}"], ["Momento {x}", "Timepoint {x}"], ["momento {x}", "timepoint {x}"],
-    ["{n} var", "{n} var"], ["Parcela {x}", "Plot {x}"], ["Error: {x}", "Error: {x}"],
+    ["{n} var", "{n} var"], ["Parcela {x}", "Plot {x}"], ["Error: {x}", "Error: {x}"], ["carpeta \"{x}\"", "folder \"{x}\""],
     ["¡{n} variables subidas!", "{n} variables uploaded!"], ["Libro sincronizado", "Book synced"],
     ["Actualizado (antes: {x})", "Updated (was: {x})"], ["{n} valor(es) guardado(s)", "{n} value(s) saved"],
     ["Enviando {x}…", "Sending {x}…"], ["✓ {k}: {x} guardado (reemplazó un valor)", "✓ {k}: {x} saved (replaced a value)"],
