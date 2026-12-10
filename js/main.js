@@ -103,6 +103,28 @@ document.addEventListener("DOMContentLoaded", () => {
   Cola.notificar();
   Cola.procesar();
 
+  /* ======================= APP INSTALABLE (PWA) ======================= */
+  if ("serviceWorker" in navigator && location.protocol !== "file:") {
+    navigator.serviceWorker.register("./sw.js").catch((e) => console.warn("Service worker:", e));
+  }
+  const yaInstalada = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+  if (yaInstalada) $("install-card").hidden = true;
+  let promptInstalar = null;
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    promptInstalar = e;
+    $("btn-instalar").hidden = false;
+  });
+  $("btn-instalar").addEventListener("click", async () => {
+    if (!promptInstalar) return;
+    promptInstalar.prompt();
+    const r = await promptInstalar.userChoice;
+    promptInstalar = null;
+    $("btn-instalar").hidden = true;
+    if (r.outcome === "accepted") toast("Panpa instalada en tu pantalla de inicio", "success");
+  });
+  window.addEventListener("appinstalled", () => { $("install-card").hidden = true; });
+
   /* ======================= INICIO ======================= */
   $("tutorial-trabajo-url").value = store.get("tutorial", "");
   $("tutorial-trabajo-url").addEventListener("change", (e) => store.set("tutorial", e.target.value.trim()));

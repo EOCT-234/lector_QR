@@ -26,7 +26,10 @@ document.addEventListener("DOMContentLoaded", () => {
     buffer: "",          // entrada en curso
     multi: new Set(),    // selección mcategorical
     pending: store.get("tarpuy.pending", {}), // { url: { qrcode: {col: val} } }
-    guardando: 0
+    estado: {},          // "qrcode|col" -> enviando | ok | cola | error
+    timers: {},          // guardado diferido por parcela
+    cadena: Promise.resolve(), // los envíos salen en orden (no se pisan)
+    ultimoData: null
   };
 
   /* ------------------------- helpers ------------------------- */
@@ -45,6 +48,21 @@ document.addEventListener("DOMContentLoaded", () => {
     return i >= 0 ? (S.matriz[r][i] ?? "") : "";
   }
   const esPendiente = (r, colName) => { const p = pendLibro()[claveFila(r)]; return !!(p && colName in p); };
+  const esCelular = () => window.matchMedia("(max-width: 767px)").matches;
+
+  /** Línea de estado fija bajo el teclado (no mueve la pantalla). */
+  function linea(texto, tipo = "") {
+    const el = $("tp-save-line");
+    el.textContent = texto || "";
+    el.className = "save-line " + tipo;
+  }
+
+  /** Copia local del libro: permite abrir y seguir evaluando sin señal. */
+  function guardarCache() {
+    if (!S.ultimoData) return;
+    try { store.set("tarpuy.cache", { url: S.url, t: Date.now(), data: { ...S.ultimoData, matriz: S.matriz } }); }
+    catch (e) { /* almacenamiento lleno: se omite la copia */ }
+  }
 
   function progresoFila(r, t) {
     if (!t) return 0;
@@ -183,8 +201,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function renderPlot() {
     const r = S.row;
-    $("tp-plot-id").textContent = claveFila(r) || "—";
-    const meta = ["plots", "factor1", "rep", "rows", "cols"]
+    const iPlots = S.headers.findIndex((h) => h.toLowerCase() === "plots");
+    const usaPlots = iPlots >= 0 && iPlots !== S.keyCol && String(S.matriz[r]?.[iPlots] ?? "") !== "";
+    // Grande: número de parcela (corto y legible en campo). Pequeño: código QR completo.
+    $("tp-plot-id").textContent = usaPlots ? S.matriz[r][iPlots] : (claveFila(r) || "—");
+    $("tp-plot-id").classList.toggle("long", !usaPlots);
+    $("tp-plot-key").textContent = usaPlots ? claveFila(r) : "";
+    const meta = ["factor1", "rep", "rows", "cols"]
       .map((n) => ({ n, i: S.headers.findIndex((h) => h.toLowerCase() === n) }))
       .filter((x) => x.i >= 0 && x.i !== S.keyCol && String(S.matriz[r]?.[x.i] ?? "") !== "");
     const etiquetas = { plots: "Parcela", factor1: "Trat.", rep: "Rep", ntreat: "N° trat", rows: "Fila", cols: "Col", design: "Diseño" };
@@ -232,10 +255,11 @@ document.addEventListener("DOMContentLoaded", () => {
       let v = String(valor(S.row, c.name));
       const lleno = v.trim() !== "";
       const pend = esPendiente(S.row, c.name);
+      const est = S.estado[`${claveFila(S.row)}|${c.name}`] || (pend ? "enviando" : "");
       let mostrar = escapeHtml(v);
       if (t.format === "photo" && lleno) mostrar = "📷";
       if (i === S.sample && S.buffer.trim() !== "") mostrar = `<span class="typing">${escapeHtml(S.buffer)}</span>`;
-      return `<button type="button" class="sample${i === S.sample ? " active" : ""}${lleno ? " filled" : ""}${pend ? " pending" : ""}" data-sample="${i}" title="${escapeHtml(c.name)}">
+      return `<button type="button" class="sample${i === S.sample ? " active" : ""}${lleno ? " filled" : ""}${est ? " st-" + est : ""}" data-sample="${i}" title="${escapeHtml(c.name)}">
         <span class="sample-n">${c.sample}</span><span class="sample-v">${mostrar || "·"}</span></button>`;
     }).join("");
   }
@@ -252,14 +276,15 @@ document.addEventListener("DOMContentLoaded", () => {
     if (FORMATOS_TECLADO.includes(f) || !ETQ_FORMATO[f]) {
       const contador = f === "counter";
       box.innerHTML = `
-        <div class="display">
+        <div class="display${contador ? "" : " simple"}">
           ${contador ? '<button type="button" class="key round" data-key="dec">−</button>' : ""}
           <div class="display-val"><span id="tp-display">${escapeHtml(S.buffer || actual) || '<span class="muted">0</span>'}</span><small>${unidades}</small></div>
           ${contador ? '<button type="button" class="key round" data-key="inc">+</button>' : ""}
         </div>
         <div class="keypad">
-          ${["7", "8", "9", "4", "5", "6", "1", "2", "3", "-", "0", "."].map((k) => `<button type="button" class="key" data-key="${k}">${k}</button>`).join("")}
-          <button type="button" class="key fn" data-key="back" title="Borrar dígito">⌫</button>
+          ${["7", "8", "9", "back", "4", "5", "6", "-", "1", "2", "3", ".", "0"].map((k) => k === "back"
+            ? '<button type="button" class="key fn" data-key="back" title="Borrar dígito">⌫</button>'
+            : `<button type="button" class="key" data-key="${k}">${k === "-" ? "±" : k}</button>`).join("")}
           <button type="button" class="key ok" data-key="ok" title="Confirmar (Enter)">OK<svg><use href="#i-right"/></svg></button>
         </div>`;
     } else if (f === "scategorical" || f === "mcategorical") {
@@ -395,6 +420,8 @@ document.addEventListener("DOMContentLoaded", () => {
     libro[k] = libro[k] || {};
     libro[k][col.name] = v;
     guardarPend();
+    S.estado[`${k}|${col.name}`] = "enviando";
+    programarGuardado(S.row);
     S.buffer = "";
     S.multi = new Set();
     if (navigator.vibrate) navigator.vibrate(15);
@@ -408,41 +435,61 @@ document.addEventListener("DOMContentLoaded", () => {
       S.sample++;
       render();
     } else if (auto) {
-      // Variable completa en esta parcela -> guardar y pasar a la siguiente
-      guardarFila(S.row);
+      // Variable completa en esta parcela -> pasar a la siguiente (lo pendiente se envía al salir)
       if (!siguienteFila(1)) render();
     } else {
       render();
     }
   }
 
-  async function guardarFila(r) {
+  /** Envía la parcela 350 ms después del último valor (agrupa muestras ingresadas seguidas). */
+  function programarGuardado(r) {
     const k = claveFila(r);
+    clearTimeout(S.timers[k]);
+    S.timers[k] = setTimeout(() => guardarFila(r), 350);
+  }
+
+  /** Envía lo pendiente de una parcela. Los envíos van en cola, uno tras otro. */
+  function guardarFila(r) {
+    const k = claveFila(r);
+    clearTimeout(S.timers[k]);
     const libro = pendLibro();
     const valores = libro[k];
-    if (!k || !valores || !Object.keys(valores).length) return;
+    if (!k || !valores || !Object.keys(valores).length) return S.cadena;
     delete libro[k];
     guardarPend();
-    S.guardando++;
-    setStatus("tarpuy-sheets-status", `Guardando ${k}…`);
-    try {
-      const res = await saveLoteTarpuy({ sheetUrl: S.url, colClaveIndex: S.keyCol, valorQr: k, valores });
-      // aplicar a la matriz local
-      Object.entries(valores).forEach(([c, v]) => { const i = colIdx(c); if (i >= 0) S.matriz[r][i] = v; });
-      const sobrescritos = (res.celdas || []).filter((c) => c.previo).length;
-      setStatus("tarpuy-sheets-status",
-        res.status === "queued" ? `${k}: ${res.message}` : `${k}: ${res.message || "guardado"}${sobrescritos ? ` · ${sobrescritos} sobrescrito(s)` : ""}`,
-        res.status === "queued" ? "warn" : "success");
-    } catch (err) {
-      // devolver a pendientes para no perder el dato
-      libro[k] = { ...valores, ...(libro[k] || {}) };
-      guardarPend();
-      setStatus("tarpuy-sheets-status", `${k}: ${err.message}`, "error");
-      toast("No se pudo guardar " + k, "error");
-    } finally {
-      S.guardando--;
-      render();
-    }
+    // se refleja de inmediato en la matriz local
+    Object.entries(valores).forEach(([c, v]) => {
+      const i = colIdx(c);
+      if (i >= 0) S.matriz[r][i] = v;
+      S.estado[`${k}|${c}`] = "enviando";
+    });
+    const cols = Object.keys(valores);
+    const etiqueta = cols.length === 1 ? `${cols[0]} = ${valores[cols[0]] || "(vacío)"}` : `${cols.length} valores`;
+    linea(`Enviando ${etiqueta}…`, "info");
+
+    S.cadena = S.cadena.then(async () => {
+      try {
+        const res = await saveLoteTarpuy({ sheetUrl: S.url, colClaveIndex: S.keyCol, valorQr: k, valores });
+        const enCola = res.status === "queued";
+        cols.forEach((c) => (S.estado[`${k}|${c}`] = enCola ? "cola" : "ok"));
+        const sobrescritos = (res.celdas || []).filter((c) => c.previo).length;
+        linea(enCola
+          ? `☁ Sin señal · ${k}: ${etiqueta} guardado en el teléfono, se enviará al reconectar`
+          : `✓ ${k}: ${etiqueta} guardado${sobrescritos ? " (reemplazó un valor)" : ""}`, enCola ? "warn" : "ok");
+        guardarCache();
+      } catch (err) {
+        // se devuelve a pendientes para no perder el dato
+        libro[k] = { ...valores, ...(libro[k] || {}) };
+        guardarPend();
+        cols.forEach((c) => (S.estado[`${k}|${c}`] = "error"));
+        linea(`⚠ ${k}: ${err.message} · toca el valor y confirma de nuevo para reintentar`, "error");
+        toast("No se pudo guardar " + k, "error");
+      }
+      if (claveFila(S.row) === k) { renderSamples(); renderTrait(); }
+      renderPlotList();
+    });
+    return S.cadena;
   }
 
   async function subirFoto(file) {
@@ -450,7 +497,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const base64 = await comprimirImagen(file, 1280, 0.72);
       await subirArchivo(base64, "image/jpeg", "Foto");
     } catch (err) {
-      setStatus("tarpuy-sheets-status", "Foto: " + err.message, "error");
+      linea("⚠ Foto: " + err.message, "error");
     }
   }
 
@@ -461,14 +508,16 @@ document.addEventListener("DOMContentLoaded", () => {
     const r = S.row;
     const k = claveFila(r);
     if (!navigator.onLine) return toast(`${etiqueta}: se requiere conexión para subir a Drive.`, "error");
-    setStatus("tarpuy-sheets-status", `Subiendo ${etiqueta.toLowerCase()} de ${k}…`);
+    linea(`Subiendo ${etiqueta.toLowerCase()} de ${k}…`, "info");
     try {
       const res = await saveFotoTarpuy({ sheetUrl: S.url, colClaveIndex: S.keyCol, valorQr: k, variable: col.name, base64, mimeType });
       S.matriz[r][col.idx] = res.url;
-      setStatus("tarpuy-sheets-status", `${k}: ${etiqueta.toLowerCase()} guardado en ${col.name}`, "success");
+      S.estado[`${k}|${col.name}`] = "ok";
+      guardarCache();
+      linea(`✓ ${k}: ${etiqueta.toLowerCase()} guardado en ${col.name}`, "ok");
       confirmarSinGuardar();
     } catch (err) {
-      setStatus("tarpuy-sheets-status", `${etiqueta}: ${err.message} (¿Codigo.gs actualizado?)`, "error");
+      linea(`⚠ ${etiqueta}: ${err.message} (¿Codigo.gs actualizado?)`, "error");
     }
   }
 
@@ -540,11 +589,21 @@ document.addEventListener("DOMContentLoaded", () => {
     const btn = $("btn-tarpuy-sincronizar");
     btn.classList.add("spin");
     setStatus("tarpuy-sync-status", "Leyendo traits y fb…");
+    $("tp-btn-resync").classList.add("spin");
     try {
-      const data = await fetchTarpuyEstado(url);
+      let data, desdeCache = false;
+      try {
+        data = await fetchTarpuyEstado(url);
+      } catch (err) {
+        const cache = store.get("tarpuy.cache", null);
+        if (err instanceof NetworkError && cache && cache.url === url) {
+          data = cache.data; desdeCache = true;
+        } else throw err;
+      }
       // El backend desplegado antiguo no envía {format} ni categories: se leen directo de 'traits'
       let origenTraits = "backend";
-      if (!Array.isArray(data.traits) || !data.traits.length) {
+      if (desdeCache) origenTraits = "cache";
+      else if (!Array.isArray(data.traits) || !data.traits.length) {
         try {
           data.traits = await fetchTraitsDirecto(url);
           origenTraits = "hoja";
@@ -555,7 +614,9 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       S.url = url;
       store.set("tarpuy.url", url);
+      S.ultimoData = data;
       construirModelo(data);
+      if (!desdeCache) guardarCache();
       if (!S.traits.length) throw new Error("No se encontraron columnas TRAIT_WHEN_SAMPLE en 'fb'.");
       if (!filas()) throw new Error("La hoja 'fb' no tiene parcelas.");
       $("tp-empty").hidden = true;
@@ -565,7 +626,8 @@ document.addEventListener("DOMContentLoaded", () => {
         : origenTraits === "hoja" && !(data.version >= 2) ? " · fotos y audio requieren actualizar Codigo.gs" : "";
       const v = S.verificacion;
       const muestras = S.traits.reduce((a, t) => a + t.cols.length, 0);
-      const resumen = `${filas()} parcelas · ${S.traits.length} variables · ${S.whens.length} momentos · ${muestras} columnas de muestra`;
+      const resumen = `${filas()} parcelas · ${S.traits.length} variables · ${S.whens.length} momentos · ${muestras} columnas de muestra`
+        + (desdeCache ? ` · sin señal: copia local del ${new Date(store.get("tarpuy.cache", {}).t).toLocaleString(I18N.lang)}` : "");
       setStatus("tarpuy-sync-status", resumen + aviso, v.problemas.length || origenTraits === "ninguno" ? "warn" : "success");
       const box = $("tp-verificacion");
       box.hidden = false;
@@ -574,11 +636,17 @@ document.addEventListener("DOMContentLoaded", () => {
         ? `<summary>traits ↔ fb: ${v.problemas.length} diferencia(s)</summary><ul>${v.problemas.map((p) => `<li>${escapeHtml(p)}</li>`).join("")}</ul>`
         : `<summary>traits ↔ fb verificado: ${v.total} traits, cada uno con sus columnas {trait}_{when}_1…{samples}</summary>
            <ul>${S.traits.map((t) => `<li><b>${escapeHtml(t.trait)}</b> ${escapeHtml(t.nombre)} · momento ${escapeHtml(t.when)} · ${t.cols.length} muestra(s): ${escapeHtml(t.cols[0].name)}${t.cols.length > 1 ? " … " + escapeHtml(t.cols[t.cols.length - 1].name) : ""}</li>`).join("")}</ul>`;
+      $("tp-compact-text").textContent = `${filas()} parcelas · ${S.traits.length} variables${desdeCache ? " · copia local" : ""}`;
+      $("tp-compact").classList.toggle("warn", !!(v.problemas.length || origenTraits === "ninguno" || desdeCache));
+      mostrarSetup(false);
       render();
+      if (desdeCache) toast("Sin señal: usando la copia guardada en el teléfono");
     } catch (err) {
       setStatus("tarpuy-sync-status", err.message || "Error al sincronizar.", "error");
+      if (S.url) toast(err.message || "Error al sincronizar", "error");
     } finally {
       btn.classList.remove("spin");
+      $("tp-btn-resync").classList.remove("spin");
     }
   }
 
@@ -599,11 +667,32 @@ document.addEventListener("DOMContentLoaded", () => {
   $("tarpuy-sheet-url").value = store.get("tarpuy.url", "");
   $("btn-tarpuy-sincronizar").addEventListener("click", sincronizar);
   $("btn-tarpuy-abrir-enlace").addEventListener("click", () => abrirUrl($("tarpuy-sheet-url").value.trim()));
-  $("btn-tarpuy-ajustes").addEventListener("click", (e) => {
-    const p = $("tp-ajustes");
-    p.hidden = !p.hidden;
-    e.currentTarget.setAttribute("aria-expanded", String(!p.hidden));
-  });
+  /* barra compacta, configuración y paneles deslizables (celular) */
+  function mostrarSetup(ver) {
+    const conectado = !$("tp-workspace").hidden;
+    $("tp-compact").hidden = !conectado;
+    $("tp-setup").hidden = conectado && !ver;
+    $("tp-btn-libro").setAttribute("aria-expanded", String(!!ver));
+  }
+  function abrirSheet(id) {
+    cerrarSheets();
+    $(id).classList.add("open");
+    $("tp-backdrop").hidden = false;
+    document.body.classList.add("sheet-abierta");
+    if (id === "tp-sheet-parcelas") renderPlotList();
+  }
+  function cerrarSheets() {
+    document.querySelectorAll(".sheet.open").forEach((x) => x.classList.remove("open"));
+    $("tp-backdrop").hidden = true;
+    document.body.classList.remove("sheet-abierta");
+  }
+  $("tp-btn-libro").addEventListener("click", () => mostrarSetup($("tp-setup").hidden));
+  $("tp-btn-resync").addEventListener("click", () => { Cola.procesar(); sincronizar(); });
+  $("tp-btn-parcelas").addEventListener("click", () => abrirSheet("tp-sheet-parcelas"));
+  $("tp-btn-matriz").addEventListener("click", () => abrirSheet("tp-sheet-matriz"));
+  $("tp-backdrop").addEventListener("click", cerrarSheets);
+  document.querySelectorAll("[data-cerrar-sheet]").forEach((b) => b.addEventListener("click", cerrarSheets));
+  window.addEventListener("resize", () => { if (!esCelular()) cerrarSheets(); });
   ["tp-auto-avance", "tp-solo-pendientes"].forEach((id) => {
     const el = $(id);
     el.checked = store.get("tarpuy." + id, el.checked);
@@ -620,20 +709,18 @@ document.addEventListener("DOMContentLoaded", () => {
   $("tp-prev-trait").addEventListener("click", () => moverTrait(-1));
   $("tp-next-trait").addEventListener("click", () => moverTrait(1));
   $("btn-tarpuy-activar-qr").addEventListener("click", escanear);
-  $("btn-tarpuy-guardar-registro").addEventListener("click", () => {
-    if (!pendLibro()[claveFila(S.row)]) return toast("No hay cambios pendientes en esta parcela");
-    guardarFila(S.row);
-  });
   $("tp-clear").addEventListener("click", () => {
     const t = traitActual();
     if (!t) return;
     if (!String(valor(S.row, t.cols[S.sample].name))) return;
-    if (!confirm(`¿Borrar ${t.cols[S.sample].name} de ${claveFila(S.row)}?`)) return;
+    if (!confirm(I18N.t(`¿Borrar ${t.cols[S.sample].name} de ${claveFila(S.row)}?`))) return;
     const k = claveFila(S.row);
     const libro = pendLibro();
     libro[k] = libro[k] || {};
     libro[k][t.cols[S.sample].name] = "";
     guardarPend();
+    S.estado[`${k}|${t.cols[S.sample].name}`] = "enviando";
+    guardarFila(S.row);
     S.buffer = "";
     render();
   });
@@ -658,11 +745,15 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   $("tp-plot-list").addEventListener("click", (e) => {
     const b = e.target.closest("[data-row]");
-    if (b) irFila(parseInt(b.dataset.row, 10));
+    if (!b) return;
+    irFila(parseInt(b.dataset.row, 10), { flash: true });
+    if (esCelular()) cerrarSheets();
   });
   $("tarpuy-matriz-wrapper").addEventListener("click", (e) => {
     const tr = e.target.closest("tr[data-row]");
-    if (tr) irFila(parseInt(tr.dataset.row, 10));
+    if (!tr) return;
+    irFila(parseInt(tr.dataset.row, 10), { flash: true });
+    if (esCelular()) cerrarSheets();
   });
 
   $("tp-entry").addEventListener("click", (e) => {
@@ -703,6 +794,7 @@ document.addEventListener("DOMContentLoaded", () => {
   document.addEventListener("keydown", (e) => {
     if (!$("section-tarpuy").classList.contains("active") || $("tp-workspace").hidden) return;
     if (!$("qr-modal").hidden || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === "Escape") return cerrarSheets();
     if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
     const t = traitActual();
     const teclado = t && (FORMATOS_TECLADO.includes(t.format) || !ETQ_FORMATO[t.format]);

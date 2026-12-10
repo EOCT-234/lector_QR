@@ -8,7 +8,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <title>Panpa</title>
-  <link rel="stylesheet" href="style.css?v=30">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="style.css?v=31">
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
 </head>
 
@@ -32,6 +35,8 @@
       <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 9 4.6V4.5a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.1a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
       <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></symbol>
       <symbol id="i-camera" viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/></symbol>
+      <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></symbol>
       <symbol id="i-table" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></symbol>
     </defs>
   </svg>
@@ -57,6 +62,7 @@
       <header class="topbar">
         <h1 id="topbar-title">Inicio</h1>
         <div class="topbar-right">
+          <button type="button" id="lang-btn" class="lang-btn" data-no-i18n title="Idioma / Language">EN</button>
           <button id="cola-pill" class="cola-pill" hidden title="Registros pendientes de envío">
             <svg><use href="#i-cloud"/></svg><span id="cola-count">0</span>
           </button>
@@ -97,6 +103,16 @@
               <h3>TARPUY · Field Book</h3>
               <p>Abre un libro generado por TARPUY. Lee <code>traits</code> y llena la matriz <code>fb</code> parcela por parcela, muestra por muestra (<code>AP_45_1 … AP_45_5</code>).</p>
             </button>
+          </div>
+
+          <div class="card install-card" id="install-card">
+            <div class="card-head"><span class="tile-icon sm"><svg><use href="#i-download"/></svg></span><h3>Instalar Panpa en el celular</h3></div>
+            <p class="muted small">Queda como una app en la pantalla de inicio y abre aunque no haya señal en el campo.</p>
+            <button type="button" id="btn-instalar" class="btn primary" hidden><svg><use href="#i-download"/></svg>Instalar app</button>
+            <ul class="install-steps" id="install-steps">
+              <li><b>Android (Chrome):</b> menú ⋮ → <em>Instalar app</em> o <em>Agregar a pantalla de inicio</em>.</li>
+              <li><b>iPhone (Safari):</b> botón Compartir → <em>Agregar a inicio</em>.</li>
+            </ul>
           </div>
 
           <div class="card">
@@ -218,6 +234,18 @@
 
         <!-- ================================ TARPUY ================================ -->
         <section id="section-tarpuy" class="section" data-title="TARPUY">
+          <!-- Barra compacta (después de sincronizar) -->
+          <div id="tp-compact" class="tp-compact" hidden>
+            <button type="button" id="tp-btn-libro" class="tp-compact-info" title="Libro, ajustes y verificación" aria-expanded="false">
+              <svg><use href="#i-leaf"/></svg>
+              <span id="tp-compact-text">Libro TARPUY</span>
+              <svg class="chev"><use href="#i-gear"/></svg>
+            </button>
+            <button type="button" id="tp-btn-parcelas" class="icon-btn phone-only" title="Lista de parcelas"><svg><use href="#i-list"/></svg></button>
+            <button type="button" id="tp-btn-matriz" class="icon-btn phone-only" title="Matriz fb"><svg><use href="#i-table"/></svg></button>
+            <button type="button" id="tp-btn-resync" class="icon-btn" title="Actualizar datos del libro"><svg><use href="#i-sync"/></svg></button>
+          </div>
+
           <!-- Conexión del libro -->
           <div class="card book-bar" id="tp-setup">
             <label for="tarpuy-sheet-url" class="label">Libro TARPUY (Google Sheets)</label>
@@ -225,9 +253,8 @@
               <input type="url" id="tarpuy-sheet-url" placeholder="https://docs.google.com/spreadsheets/d/…">
               <button type="button" id="btn-tarpuy-sincronizar" class="icon-btn primary" title="Sincronizar"><svg><use href="#i-sync"/></svg></button>
               <button type="button" id="btn-tarpuy-abrir-enlace" class="icon-btn" title="Abrir en Sheets"><svg><use href="#i-open"/></svg></button>
-              <button type="button" id="btn-tarpuy-ajustes" class="icon-btn" title="Ajustes" aria-expanded="false"><svg><use href="#i-gear"/></svg></button>
             </div>
-            <div id="tp-ajustes" class="ajustes" hidden>
+            <div id="tp-ajustes" class="ajustes">
               <div>
                 <label for="tarpuy-col-clave-select" class="label">Columna identificadora (QR)</label>
                 <select id="tarpuy-col-clave-select"><option value="0">—</option></select>
@@ -247,27 +274,29 @@
           <!-- Colector tipo Field Book -->
           <div id="tp-workspace" class="fb-layout" hidden>
 
-            <!-- Lista de parcelas (tablet / laptop) -->
-            <aside class="card fb-plots">
-              <div class="card-head"><h3>Parcelas</h3><span id="tp-plots-count" class="pill"></span></div>
+            <!-- Lista de parcelas (columna en tablet/laptop · panel deslizable en celular) -->
+            <aside class="card fb-plots sheet" id="tp-sheet-parcelas" aria-label="Parcelas">
+              <div class="card-head"><h3>Parcelas</h3><span id="tp-plots-count" class="pill"></span>
+                <button type="button" class="btn ghost phone-only" data-cerrar-sheet>Cerrar</button></div>
               <input type="search" id="tp-plot-search" placeholder="Buscar parcela…">
               <ol id="tp-plot-list" class="plot-list"></ol>
             </aside>
 
             <!-- Colector -->
             <div class="fb-collector">
-              <!-- Parcela actual -->
+              <!-- Parcela actual (fija arriba en celular) -->
               <div class="card plot-card">
                 <button type="button" class="nav-arrow" id="tp-prev-plot" title="Parcela anterior"><svg><use href="#i-left"/></svg></button>
                 <div class="plot-info">
                   <div class="plot-id" id="tp-plot-id">—</div>
+                  <div class="plot-key" id="tp-plot-key"></div>
                   <div class="plot-meta" id="tp-plot-meta"></div>
                 </div>
+                <button type="button" class="scan-btn" id="btn-tarpuy-activar-qr" title="Escanear QR de parcela"><svg><use href="#i-qr"/></svg><span>Escanear</span></button>
                 <button type="button" class="nav-arrow" id="tp-next-plot" title="Parcela siguiente"><svg><use href="#i-right"/></svg></button>
-                <button type="button" class="scan-fab" id="btn-tarpuy-activar-qr" title="Escanear QR de parcela"><svg><use href="#i-qr"/></svg><span>Escanear</span></button>
               </div>
 
-              <!-- Evaluación (día) + variable -->
+              <!-- Momento + variable -->
               <div class="card trait-card">
                 <div class="when-tabs" id="tp-when-tabs" role="tablist"></div>
                 <div class="trait-nav">
@@ -283,26 +312,31 @@
 
               <!-- Muestras -->
               <div class="card samples-card">
-                <div class="card-head"><h3>Muestras</h3><span id="tp-sample-progress" class="pill"></span></div>
-                <div class="samples" id="tp-samples"></div>
-                <div class="entry" id="tp-entry"></div>
-                <div class="btn-row end">
-                  <button type="button" class="btn ghost" id="tp-clear">Borrar muestra</button>
-                  <button type="button" class="btn primary" id="btn-tarpuy-guardar-registro"><svg><use href="#i-check"/></svg>Guardar parcela</button>
+                <div class="card-head">
+                  <h3>Muestras</h3><span id="tp-sample-progress" class="pill"></span>
+                  <button type="button" class="btn ghost sm" id="tp-clear" title="Borrar el valor de la muestra seleccionada">Borrar</button>
                 </div>
-                <div id="tarpuy-sheets-status" class="status"></div>
+                <div class="samples" id="tp-samples"></div>
+              </div>
+
+              <!-- Entrada (fija abajo en celular/tablet) -->
+              <div class="card entry-dock" id="tp-dock">
+                <div class="entry" id="tp-entry"></div>
+                <div class="save-line" id="tp-save-line" aria-live="polite"></div>
               </div>
             </div>
 
-            <!-- Matriz fb (laptop) -->
-            <aside class="card fb-matrix">
+            <!-- Matriz fb (columna en laptop · panel deslizable en celular) -->
+            <aside class="card fb-matrix sheet" id="tp-sheet-matriz" aria-label="Matriz fb">
               <div class="card-head">
                 <h3>Matriz <small>fb</small></h3>
                 <span id="tarpuy-vars-badge" class="pill"></span>
+                <button type="button" class="btn ghost phone-only" data-cerrar-sheet>Cerrar</button>
               </div>
               <div id="tarpuy-matriz-wrapper" class="table-wrap"></div>
             </aside>
           </div>
+          <div id="tp-backdrop" class="sheet-backdrop" hidden></div>
         </section>
 
       </main>
@@ -327,9 +361,10 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="js/sheets.js?v=20"></script>
-  <script src="js/qrScanner.js?v=20"></script>
-  <script src="js/main.js?v=20"></script>
-  <script src="js/tarpuy.js?v=20"></script>
+  <script src="js/i18n.js?v=31"></script>
+  <script src="js/sheets.js?v=31"></script>
+  <script src="js/qrScanner.js?v=31"></script>
+  <script src="js/main.js?v=31"></script>
+  <script src="js/tarpuy.js?v=31"></script>
 </body>
 </html>

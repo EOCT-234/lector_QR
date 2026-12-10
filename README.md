@@ -18,10 +18,12 @@ Puedes probar la aplicación en vivo desde el siguiente enlace:
 ```text
 lector_QR/
 ├── index.html        # Shell de la app (Inicio · Trabajo · Continuar · TARPUY)
+├── manifest.webmanifest / sw.js / icons/   # App instalable (PWA) que abre sin internet
 ├── style.css         # Diseño responsivo: celular (barra inferior), tablet (riel), laptop (3 columnas)
 ├── Codigo.gs         # Backend Google Apps Script (copiar al proyecto de Apps Script y redesplegar)
 ├── logos/            # Logos institucionales
 └── js/
+    ├── i18n.js       # Español / English (diccionario + plantillas)
     ├── sheets.js     # API Apps Script (JSONP/POST) + cola offline
     ├── qrScanner.js  # Lector QR compartido (modal a pantalla completa)
     ├── main.js       # Navegación, Trabajo y Continuar
@@ -35,3 +37,11 @@ lector_QR/
 - Entrada según formato: teclado numérico, contador, categorías, sí/no, fecha, texto, foto (Drive) y GPS.
 - Sin señal: los registros se guardan en el dispositivo y se envían al reconectar.
 - Teclado (laptop): dígitos + Enter, ←/→ parcela, ↑/↓ variable.
+- Cada valor se guarda al instante (✓ guardado · ☁ en cola sin señal · ! error).
+- Celular: parcela fija arriba, teclado fijo abajo; lista de parcelas y matriz en paneles deslizables.
+
+## App instalable e idiomas
+- Android (Chrome): menú ⋮ → Instalar app. iPhone (Safari): Compartir → Agregar a inicio.
+- Abre sin internet y usa la última copia del libro TARPUY guardada en el teléfono.
+- Botón **ES / EN** arriba a la derecha. Los datos de la hoja no se traducen.
+- Al publicar cambios grandes, sube `VERSION` en `sw.js` para renovar la copia guardada.
