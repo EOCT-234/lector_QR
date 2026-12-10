@@ -199,6 +199,39 @@ html, body {
 }
 
 /* =========================================
+BARRA DE PESTAÑAS DESLIZANTE EN MÓVIL (.main-nav)
+   ========================================= */
+.main-nav {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch; /* Deslizamiento suave en iOS y Android */
+  scrollbar-width: none; /* Oculta barra de scroll en Firefox */
+  gap: 4px;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* Oculta barra de scroll en Chrome/Safari móvil para un acabado limpio */
+.main-nav::-webkit-scrollbar {
+  display: none;
+}
+
+.main-tab-btn {
+  flex: 0 0 auto; /* Evita que los botones se aplasten o corten */
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .main-tab-btn {
+    padding: 10px 14px;
+    font-size: 0.88rem;
+  }
+}
+
+/* =========================================
 6. PORTADA DE INICIO
    ========================================= */
 .info-hero {

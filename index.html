@@ -609,7 +609,11 @@
 
       function activarSeccionPrincipal(sectionId) {
         mainTabBtns.forEach(b => {
-          b.classList.toggle("active", b.dataset.section === sectionId);
+          const esActiva = b.dataset.section === sectionId;
+          b.classList.toggle("active", esActiva);
+          if (esActiva) {
+            b.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+          }
         });
         mainSections.forEach(sec => {
           sec.classList.toggle("active", sec.id === sectionId);
