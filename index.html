@@ -1,1161 +1,334 @@
 <!DOCTYPE html>
 <html lang="es">
-
-<!-- =========================================
-1. CABECERA Y RECURSOS
-     ========================================= -->
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#2d7738">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <title>Panpa</title>
-  <link rel="stylesheet" href="style.css?v=26">
-  <script src="https://unpkg.com/html5-qrcode"></script>
+  <link rel="stylesheet" href="style.css?v=30">
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
 </head>
 
 <body>
+  <!-- Íconos reutilizables -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v15H5.5A1.5 1.5 0 0 0 4 19.5zM4 19.5A1.5 1.5 0 0 0 5.5 21H20v-3"/></symbol>
+      <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19c0-8 5-14 15-15-1 10-7 15-15 15zM5 19l7-7"/></symbol>
+      <symbol id="i-qr" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3M21 14v.01M14 21h3M21 18v3h-3"/></symbol>
+      <symbol id="i-sync" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4"/></symbol>
+      <symbol id="i-open" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></symbol>
+      <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></symbol>
+      <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+      <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+      <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M17.5 19H7a5 5 0 1 1 .9-9.9A6.5 6.5 0 0 1 20 11.5 3.75 3.75 0 0 1 17.5 19z"/></symbol>
+      <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 9 4.6V4.5a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.1a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></symbol>
+      <symbol id="i-camera" viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/></symbol>
+      <symbol id="i-table" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></symbol>
+    </defs>
+  </svg>
 
-  <div class="app-shell">
+  <div class="app">
 
-    <!-- =========================================
-2. ENCABEZADO SUPERIOR
-         ========================================= -->
-    <header class="fixed-header">
-      <div class="header-inner">
-        <div class="header-top-row">
-          <!-- Marca -->
-          <div class="brand-top">
-            <img src="img/logo-panpadata.png" alt="Logo Panpa" class="app-logo" onerror="this.style.display='none'" />
-            <span class="app-title">Panpa</span>
-          </div>
-
-          <!-- Logos institucionales -->
-          <div class="header-partners">
-            <div class="partners-logos">
-              <img src="https://raw.githubusercontent.com/EOCT-234/lector_QR/refs/heads/main/logos/UNTRM.png" alt="UNTRM" class="logo-untrm" />
-              <img src="https://raw.githubusercontent.com/EOCT-234/lector_QR/refs/heads/main/logos/INDES-CES.png" alt="INDES-CES" class="logo-indes" />
-              <img src="https://raw.githubusercontent.com/EOCT-234/lector_QR/refs/heads/main/logos/CEIGRAS.png" alt="CEIGRAS" class="logo-ceigras" />
-              <img src="https://raw.githubusercontent.com/EOCT-234/lector_QR/refs/heads/main/logos/LaCiTeS.png" alt="LaCiTeS" class="logo-lacites" />
-            </div>
-          </div>
-        </div>
-
-        <!-- =========================================
-3. PESTAÑAS PRINCIPALES (4 PESTAÑAS)
-             ========================================= -->
-        <nav class="main-nav">
-          <button class="main-tab-btn active" data-section="section-info">Inicio</button>
-          <button class="main-tab-btn" data-section="section-datos">Trabajo</button>
-          <button class="main-tab-btn" data-section="section-continuar">Continuar</button>
-          <button class="main-tab-btn" data-section="section-tarpuy">TARPUY</button>
-        </nav>
+    <!-- ============ NAVEGACIÓN (rail en tablet/laptop · barra inferior en celular) ============ -->
+    <nav class="nav" aria-label="Secciones">
+      <div class="nav-brand">
+        <span class="brand-mark">P</span>
+        <span class="brand-name">Panpa</span>
       </div>
-    </header>
+      <button class="nav-btn active" data-section="section-info"><svg><use href="#i-home"/></svg><span>Inicio</span></button>
+      <button class="nav-btn" data-section="section-datos"><svg><use href="#i-plus"/></svg><span>Trabajo</span></button>
+      <button class="nav-btn" data-section="section-continuar"><svg><use href="#i-book"/></svg><span>Continuar</span></button>
+      <button class="nav-btn" data-section="section-tarpuy"><svg><use href="#i-leaf"/></svg><span>TARPUY</span></button>
+      <div class="nav-foot">
+        <span id="net-pill" class="net-pill" title="Estado de conexión"><span class="dot"></span><span class="net-text">En línea</span></span>
+      </div>
+    </nav>
 
-    <!-- =========================================
-4. CONTENEDOR CENTRAL
-         ========================================= -->
-    <main class="main-scroll">
-
-      <!-- =========================================
-5. VISTA DE INICIO
-           ========================================= -->
-      <section id="section-info" class="main-section active">
-        <div class="container info-card">
-          <div class="info-hero">
-            <img src="url del logo" alt="Panpa" class="hero-logo" onerror="this.style.display='none'" />
-            <h2>Bienvenido a Panpa</h2>
-            <p class="quechua-meaning"><em>"Panpa"</em> (quechua: campo) + <em>Data</em></p>
-            <p class="info-lead">
-              Herramienta móvil diseñada para agilizar el registro, trazabilidad y organización de evaluaciones agronómicas en campo directamente en Google Sheets, articulando el etiquetado QR con la matriz experimental.
-            </p>
-          </div>
-
-          <div class="info-steps">
-            <!-- TARJETA 1 -->
-            <div class="step-item">
-              <span class="step-badge">1</span>
-              <div>
-                <h3>¿Qué es Panpa?</h3>
-                <p>Es el puente digital entre el campo y el análisis estadístico. Conecta el etiquetado QR generado en <strong>SciHub</strong> con el libro de campo <strong>TARPUY</strong>, eliminando el cuaderno de papel, las transcripciones manuales y los errores de digitación en ensayos experimentales.</p>
-              </div>
-            </div>
-
-            <!-- TARJETA 2 -->
-            <div class="step-item">
-              <span class="step-badge">2</span>
-              <div class="step-content-full">
-                <h3>Pestaña Trabajo (Nuevo Ensayo)</h3>
-                <p>Permite crear tu hoja en Google Drive, registrar variables con abreviaturas automáticas, escanear códigos QR con la cámara del celular y guardar mediciones bajo diseño <strong>DCA</strong> o <strong>DBCA</strong>, organizando cada variable en columnas listas para analizar.</p>
-
-                <div class="tutorial-link-box">
-                  <label for="tutorial-trabajo-url">Video Tutorial:</label>
-                  <div class="enlace-action-row">
-                    <input type="url" id="tutorial-trabajo-url" placeholder="Pega aquí el enlace de YouTube o Drive..." />
-                    <button type="button" id="btn-abrir-tutorial-trabajo" class="icon-action-btn" data-tooltip="Ver tutorial">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <polygon points="5 3 19 12 5 21 5 3"></polygon>
-                      </svg>
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- TARJETA 3 -->
-            <div class="step-item">
-              <span class="step-badge">3</span>
-              <div>
-                <h3>Pestaña Continuar (Retomar Campo)</h3>
-                <p>Permite cargar el enlace de un libro ya iniciado, sincronizar sus variables y diseño experimental automáticamente, visualizar la matriz de avances en tiempo real y seguir ingresando mediciones mediante lector QR.</p>
-              </div>
-            </div>
-
-            <!-- TARJETA 4 -->
-            <div class="step-item">
-              <span class="step-badge">4</span>
-              <div>
-                <h3>Pestaña TARPUY (Matriz Fieldbook)</h3>
-                <p>Conecta directamente con libros generados por <strong>TARPUY</strong> leyendo las variables desde la hoja <code>traits</code> (construyendo códigos como <code>G_0_1</code>) y registrando las mediciones escaneadas por QR directamente en la matriz <code>fb</code>.</p>
-              </div>
-            </div>
+    <div class="stage">
+      <header class="topbar">
+        <h1 id="topbar-title">Inicio</h1>
+        <div class="topbar-right">
+          <button id="cola-pill" class="cola-pill" hidden title="Registros pendientes de envío">
+            <svg><use href="#i-cloud"/></svg><span id="cola-count">0</span>
+          </button>
+          <div class="partners">
+            <img src="logos/UNTRM.png" alt="UNTRM">
+            <img src="logos/INDES-CES.png" alt="INDES-CES">
+            <img src="logos/CEIGRAS.png" alt="CEIGRAS">
+            <img src="logos/LaCiTeS.png" alt="LaCiTeS">
           </div>
         </div>
-      </section>
+      </header>
 
-      <!-- =========================================
-6. VISTA DE TRABAJO (NUEVO LIBRO)
-           ========================================= -->
-      <section id="section-datos" class="main-section">
-        <div class="work-grid">
+      <main class="content">
 
-          <!-- BLOQUE 1: INICIO Y VARIABLES -->
-          <div id="inicio-tab" class="container work-card">
-            <button type="button" class="work-card-header" aria-expanded="true">
-              <span class="work-card-title">1. Inicio y Variables</span>
-              <svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="6 9 12 15 18 9"></polyline>
-              </svg>
-            </button>
-
-            <div class="work-card-body">
-              <div class="form-group">
-                <label for="nuevo-enlace">Nuevo enlace:</label>
-                <div class="enlace-action-row">
-                  <input type="text" id="nuevo-enlace" readonly placeholder="El enlace aparecerá aquí..." />
-
-                  <div class="icon-btn-group">
-                    <button type="button" id="btn-crear-hoja" class="icon-action-btn" data-tooltip="Crear">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <line x1="12" y1="5" x2="12" y2="19"></line>
-                        <line x1="5" y1="12" x2="19" y2="12"></line>
-                      </svg>
-                    </button>
-
-                    <button type="button" id="btn-copiar-enlace" class="icon-action-btn" data-tooltip="Copiar">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-                      </svg>
-                    </button>
-
-                    <button type="button" id="btn-compartir-enlace" class="icon-action-btn" data-tooltip="Compartir">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="18" cy="5" r="3"></circle>
-                        <circle cx="6" cy="12" r="3"></circle>
-                        <circle cx="18" cy="19" r="3"></circle>
-                        <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
-                        <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
-                      </svg>
-                    </button>
-
-                    <button type="button" id="btn-abrir-enlace" class="icon-action-btn" data-tooltip="Abrir">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M13 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"></path>
-                        <path d="M9 15c1.5-4.5 5-6.5 11-6.5"></path>
-                        <polyline points="16 4.5 20.5 8.5 16 12.5"></polyline>
-                      </svg>
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Agregar variables -->
-              <div class="form-group">
-                <label for="variables-textarea">AGREGAR VARIABLES:</label>
-                <div class="textarea-action-row">
-                  <textarea id="variables-textarea" rows="5"
-                    placeholder="Altura de planta&#10;Diámetro de tallo&#10;Número de frutos&#10;Peso fresco"></textarea>
-
-                  <button type="button" id="btn-subir-variables" class="icon-action-btn" data-tooltip="Subir variables">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-                      <polyline points="15 3 21 3 21 9"></polyline>
-                      <line x1="10" y1="14" x2="21" y2="3"></line>
-                    </svg>
-                  </button>
-                </div>
-              </div>
-
-              <div id="inicio-status" class="status-message" style="margin-top: 15px;"></div>
+        <!-- ================================ INICIO ================================ -->
+        <section id="section-info" class="section active" data-title="Inicio">
+          <div class="hero">
+            <div>
+              <p class="eyebrow">Libro de campo digital</p>
+              <h2>Bienvenido a Panpa</h2>
+              <p class="lead"><em>Panpa</em> (quechua: campo). Registra evaluaciones agronómicas escaneando el QR de cada parcela y guárdalas directo en Google Sheets, sin cuaderno de papel ni transcripciones.</p>
             </div>
           </div>
 
-          <!-- BLOQUE 2: REGISTRO EN GOOGLE SHEETS (CON QR INTEGRADO) -->
-          <div id="sheets-tab" class="container work-card">
-            <button type="button" class="work-card-header" aria-expanded="true">
-              <span class="work-card-title">2. Registro en Google Sheets</span>
-              <svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="6 9 12 15 18 9"></polyline>
-              </svg>
+          <div class="tiles">
+            <button class="tile" data-goto="section-datos">
+              <span class="tile-icon"><svg><use href="#i-plus"/></svg></span>
+              <h3>Trabajo</h3>
+              <p>Crea un libro nuevo en Google Drive, define tus variables (con abreviatura automática) y empieza a registrar en diseño DCA o DBCA.</p>
             </button>
-
-            <div class="work-card-body">
-              <form id="evaluation-form">
-                <div class="form-group">
-                  <label for="sheet-url">URL de Google Sheets:</label>
-                  <div class="enlace-action-row">
-                    <input type="url" id="sheet-url" placeholder="https://docs.google.com/spreadsheets/d/..." required />
-
-                    <button type="button" id="btn-cargar-variables" class="icon-action-btn" data-tooltip="Sincronizar variables">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M17.5 19H7a5 5 0 0 1-.5-9.97A6.5 6.5 0 0 1 19.2 10.5 4.25 4.25 0 0 1 17.5 19Z"></path>
-                        <path d="M9.5 13.5a2.8 2.8 0 0 1 4.8-1l.7.7"></path>
-                        <polyline points="15.3 11.2 15.3 13.5 13 13.5"></polyline>
-                        <path d="M14.5 15.5a2.8 2.8 0 0 1-4.8 1l-.7-.7"></path>
-                        <polyline points="8.7 17.8 8.7 15.5 11 15.5"></polyline>
-                      </svg>
-                    </button>
-                  </div>
-                </div>
-
-                <!-- Accesión + Botón Lector QR -->
-                <div class="form-group">
-                  <label for="accesion-input">Accesión:</label>
-                  <div class="enlace-action-row">
-                    <input type="text" id="accesion-input" placeholder="Accesión o ID del QR" required />
-
-                    <button type="button" id="btn-activar-qr" class="icon-action-btn" data-tooltip="Escanear QR">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="3" y="3" width="7" height="7"></rect>
-                        <rect x="14" y="3" width="7" height="7"></rect>
-                        <rect x="3" y="14" width="7" height="7"></rect>
-                        <line x1="14" y1="14" x2="14" y2="14.01"></line>
-                        <line x1="18" y1="14" x2="21" y2="14"></line>
-                        <line x1="14" y1="18" x2="17" y2="18"></line>
-                        <line x1="21" y1="18" x2="21" y2="21"></line>
-                        <line x1="17" y1="21" x2="21" y2="21"></line>
-                      </svg>
-                    </button>
-                  </div>
-                  <div id="qr-reader" style="width: 100%; max-width: 420px; margin: 12px auto 0 auto;"></div>
-                </div>
-
-                <!-- Diseño Experimental -->
-                <div class="form-group">
-                  <label for="diseno-select">Diseño Experimental:</label>
-                  <select id="diseno-select" required>
-                    <option value="DCA" selected>DCA (Diseño Completamente al Azar)</option>
-                    <option value="DBCA">DBCA (Diseño de Bloques Completos al Azar)</option>
-                  </select>
-                </div>
-
-                <!-- Variable -->
-                <div class="form-group">
-                  <label for="variable-select">Variable:</label>
-                  <select id="variable-select" required>
-                    <option value="">- Primero carga las variables -</option>
-                  </select>
-                </div>
-
-                <!-- Campos DCA -->
-                <div id="campos-dca">
-                  <div class="form-group">
-                    <label for="repeticion-input">Repetición:</label>
-                    <input type="number" id="repeticion-input" min="1" value="1" required />
-                  </div>
-
-                  <div class="form-group">
-                    <label for="tratamiento-dca-input">Tratamiento:</label>
-                    <input type="text" id="tratamiento-dca-input" placeholder="Ej. T1, Testigo, Dosis A" required />
-                  </div>
-                </div>
-
-                <!-- Campos DBCA -->
-                <div id="campos-dbca" style="display: none;">
-                  <div class="form-group">
-                    <label for="tratamiento-dbca-input">Tratamiento:</label>
-                    <input type="text" id="tratamiento-dbca-input" placeholder="Ej. T1, Testigo, Dosis A" />
-                  </div>
-
-                  <div class="form-group">
-                    <label for="bloque-input">Bloque:</label>
-                    <input type="text" id="bloque-input" placeholder="Ej. B1, Bloque I, 1" />
-                  </div>
-                </div>
-
-                <!-- Medición + Guardar -->
-                <div class="form-group">
-                  <label for="medicion-input">Medición:</label>
-                  <div class="enlace-action-row">
-                    <input type="text" id="medicion-input" placeholder="Ingrese el valor medido" required />
-
-                    <button type="submit" id="btn-guardar-registro" class="icon-action-btn" data-tooltip="Guardar registro">
-                      <svg viewBox="0 0 24 24" fill="currentColor">
-                        <path fill-rule="evenodd" clip-rule="evenodd" d="M6 3h13a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6l3-3zm1 2v5h9V5H7zm2 1.2h1.5v2.6H9V6.2zM12 12.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zm-.8 2.7h1.6v1.6h-1.6v-1.6z"/>
-                      </svg>
-                    </button>
-                  </div>
-                </div>
-              </form>
-
-              <div id="sheets-status" class="status-message" style="margin-top: 15px;"></div>
-            </div>
+            <button class="tile" data-goto="section-continuar">
+              <span class="tile-icon"><svg><use href="#i-book"/></svg></span>
+              <h3>Continuar</h3>
+              <p>Retoma un libro ya iniciado: sincroniza variables y diseño, revisa la matriz y sigue registrando con el lector QR.</p>
+            </button>
+            <button class="tile tile-accent" data-goto="section-tarpuy">
+              <span class="tile-icon"><svg><use href="#i-leaf"/></svg></span>
+              <h3>TARPUY · Field Book</h3>
+              <p>Abre un libro generado por TARPUY. Lee <code>traits</code> y llena la matriz <code>fb</code> parcela por parcela, muestra por muestra (<code>AP_45_1 … AP_45_5</code>).</p>
+            </button>
           </div>
 
-        </div>
-      </section>
-
-      <!-- =========================================
-7. VISTA DE CONTINUAR (RETOMAR EVALUACIÓN)
-           ========================================= -->
-      <section id="section-continuar" class="main-section">
-        <div class="work-grid">
-
-          <!-- BLOQUE 1: CARGAR ENLACE, SINCRONIZAR Y VISUALIZAR MATRIZ -->
-          <div class="container work-card">
-            <button type="button" class="work-card-header" aria-expanded="true">
-              <span class="work-card-title">1. Sincronizar Libro y Visualizar Matriz</span>
-              <svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="6 9 12 15 18 9"></polyline>
-              </svg>
-            </button>
-
-            <div class="work-card-body">
-              <div class="form-group">
-                <label for="cont-sheet-url">URL del Libro de Google Sheets:</label>
-                <div class="enlace-action-row">
-                  <input type="url" id="cont-sheet-url" placeholder="https://docs.google.com/spreadsheets/d/..." required />
-
-                  <button type="button" id="btn-cont-sincronizar" class="icon-action-btn" data-tooltip="Sincronizar libro">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M17.5 19H7a5 5 0 0 1-.5-9.97A6.5 6.5 0 0 1 19.2 10.5 4.25 4.25 0 0 1 17.5 19Z"></path>
-                      <path d="M9.5 13.5a2.8 2.8 0 0 1 4.8-1l.7.7"></path>
-                      <polyline points="15.3 11.2 15.3 13.5 13 13.5"></polyline>
-                      <path d="M14.5 15.5a2.8 2.8 0 0 1-4.8 1l-.7-.7"></path>
-                      <polyline points="8.7 17.8 8.7 15.5 11 15.5"></polyline>
-                    </svg>
-                  </button>
-
-                  <button type="button" id="btn-cont-abrir-enlace" class="icon-action-btn" data-tooltip="Abrir en Sheets">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M13 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"></path>
-                      <path d="M9 15c1.5-4.5 5-6.5 11-6.5"></path>
-                      <polyline points="16 4.5 20.5 8.5 16 12.5"></polyline>
-                    </svg>
-                  </button>
-                </div>
-              </div>
-
-              <div class="form-group" style="margin-bottom: 0;">
-                <div class="matriz-header-bar">
-                  <label style="margin-bottom: 0;">Vista Previa de Matriz (registro):</label>
-                  <span id="cont-diseno-badge" class="diseno-pill">Diseño: Pendiente</span>
-                </div>
-                <div id="cont-matriz-wrapper" class="matriz-table-wrapper">
-                  <p class="matriz-placeholder">Sincroniza el enlace de Google Sheets para visualizar la matriz actual.</p>
-                </div>
-              </div>
-
-              <div id="cont-sync-status" class="status-message"></div>
+          <div class="card">
+            <label for="tutorial-trabajo-url" class="label">Video tutorial</label>
+            <div class="row">
+              <input type="url" id="tutorial-trabajo-url" placeholder="Pega aquí el enlace de YouTube o Drive…">
+              <button type="button" id="btn-abrir-tutorial-trabajo" class="icon-btn" title="Ver tutorial"><svg><use href="#i-play"/></svg></button>
             </div>
           </div>
+        </section>
 
-          <!-- BLOQUE 2: LECTOR QR + REGISTRO CONTINUO -->
-          <div class="container work-card">
-            <button type="button" class="work-card-header" aria-expanded="true">
-              <span class="work-card-title">2. Lector QR y Registro de Mediciones</span>
-              <svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="6 9 12 15 18 9"></polyline>
-              </svg>
-            </button>
+        <!-- ================================ TRABAJO ================================ -->
+        <section id="section-datos" class="section" data-title="Nuevo libro">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head"><span class="step">1</span><h3>Libro de trabajo</h3></div>
+              <label for="nuevo-enlace" class="label">Enlace del libro</label>
+              <div class="row">
+                <input type="text" id="nuevo-enlace" placeholder="Crea un libro o pega un enlace existente…">
+              </div>
+              <div class="btn-row">
+                <button type="button" id="btn-crear-hoja" class="btn primary"><svg><use href="#i-plus"/></svg>Crear libro</button>
+                <button type="button" id="btn-copiar-enlace" class="icon-btn" title="Copiar"><svg><use href="#i-copy"/></svg></button>
+                <button type="button" id="btn-compartir-enlace" class="icon-btn" title="Compartir"><svg><use href="#i-share"/></svg></button>
+                <button type="button" id="btn-abrir-enlace" class="icon-btn" title="Abrir en Sheets"><svg><use href="#i-open"/></svg></button>
+              </div>
+              <div id="inicio-status" class="status"></div>
+            </div>
 
-            <div class="work-card-body">
-              <form id="cont-evaluation-form">
-                <div class="form-group">
-                  <label for="cont-qr-accesion">Lector QR (Accesión / Unidad Experimental):</label>
-                  <div class="enlace-action-row">
-                    <input type="text" id="cont-qr-accesion" placeholder="Escanea el QR o ingresa el código de unidad..." required />
+            <div class="card">
+              <div class="card-head"><span class="step">2</span><h3>Variables</h3></div>
+              <label for="variables-textarea" class="label">Una variable por línea</label>
+              <textarea id="variables-textarea" rows="6" placeholder="Altura de planta&#10;Diámetro de tallo&#10;Número de frutos&#10;Peso fresco"></textarea>
+              <div id="variables-preview" class="chips"></div>
+              <div class="btn-row">
+                <button type="button" id="btn-subir-variables" class="btn primary"><svg><use href="#i-cloud"/></svg>Subir variables</button>
+              </div>
+              <div id="vars-status" class="status"></div>
+            </div>
 
-                    <button type="button" id="btn-cont-activar-qr" class="icon-action-btn" data-tooltip="Escanear QR">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="3" y="3" width="7" height="7"></rect>
-                        <rect x="14" y="3" width="7" height="7"></rect>
-                        <rect x="3" y="14" width="7" height="7"></rect>
-                        <line x1="14" y1="14" x2="14" y2="14.01"></line>
-                        <line x1="18" y1="14" x2="21" y2="14"></line>
-                        <line x1="14" y1="18" x2="17" y2="18"></line>
-                        <line x1="21" y1="18" x2="21" y2="21"></line>
-                        <line x1="17" y1="21" x2="21" y2="21"></line>
-                      </svg>
-                    </button>
-                  </div>
-                  <div id="cont-qr-reader" style="width: 100%; max-width: 420px; margin: 12px auto 0 auto;"></div>
-                </div>
+            <div class="card span-2 cta-card">
+              <div>
+                <div class="card-head"><span class="step">3</span><h3>Registrar mediciones</h3></div>
+                <p class="muted">Con el libro y las variables listas, pasa a la pantalla de registro con el lector QR.</p>
+              </div>
+              <button type="button" id="btn-ir-registro" class="btn primary lg">Comenzar registro<svg><use href="#i-right"/></svg></button>
+            </div>
+          </div>
+        </section>
 
-                <!-- Diseño Experimental -->
-                <div class="form-group">
-                  <label for="cont-diseno-select">Diseño Experimental del Libro:</label>
+        <!-- ================================ CONTINUAR ================================ -->
+        <section id="section-continuar" class="section" data-title="Continuar registro">
+          <div class="card book-bar">
+            <label for="cont-sheet-url" class="label">Libro de Google Sheets</label>
+            <div class="row">
+              <input type="url" id="cont-sheet-url" placeholder="https://docs.google.com/spreadsheets/d/…">
+              <button type="button" id="btn-cont-sincronizar" class="icon-btn primary" title="Sincronizar"><svg><use href="#i-sync"/></svg></button>
+              <button type="button" id="btn-cont-abrir-enlace" class="icon-btn" title="Abrir en Sheets"><svg><use href="#i-open"/></svg></button>
+            </div>
+            <div id="cont-sync-status" class="status"></div>
+          </div>
+
+          <div class="grid-2 cont-grid">
+            <form id="cont-evaluation-form" class="card" autocomplete="off">
+              <div class="card-head"><h3>Medición</h3><span id="cont-diseno-badge" class="pill">Diseño: pendiente</span></div>
+
+              <label for="cont-qr-accesion" class="label">Accesión / unidad experimental</label>
+              <div class="row">
+                <input type="text" id="cont-qr-accesion" placeholder="Escanea o escribe el código" required>
+                <button type="button" id="btn-cont-activar-qr" class="icon-btn primary" title="Escanear QR"><svg><use href="#i-qr"/></svg></button>
+              </div>
+
+              <div class="field-2">
+                <div>
+                  <label for="cont-diseno-select" class="label">Diseño</label>
                   <select id="cont-diseno-select">
-                    <option value="DCA" selected>DCA (Diseño Completamente al Azar)</option>
-                    <option value="DBCA">DBCA (Diseño de Bloques Completos al Azar)</option>
+                    <option value="DCA" selected>DCA</option>
+                    <option value="DBCA">DBCA</option>
                   </select>
                 </div>
-
-                <!-- Variable -->
-                <div class="form-group">
-                  <label for="cont-variable-select">Variable:</label>
+                <div>
+                  <label for="cont-variable-select" class="label">Variable</label>
                   <select id="cont-variable-select" required>
-                    <option value="">- Sincroniza el libro primero -</option>
+                    <option value="">Sincroniza el libro</option>
                   </select>
-                </div>
-
-                <!-- Campos DCA -->
-                <div id="cont-campos-dca">
-                  <div class="form-group">
-                    <label for="cont-repeticion-input">Repetición:</label>
-                    <input type="number" id="cont-repeticion-input" min="1" value="1" required />
-                  </div>
-
-                  <div class="form-group">
-                    <label for="cont-tratamiento-dca-input">Tratamiento:</label>
-                    <input type="text" id="cont-tratamiento-dca-input" placeholder="Ej. T1, Testigo, Dosis A" required />
-                  </div>
-                </div>
-
-                <!-- Campos DBCA -->
-                <div id="cont-campos-dbca" style="display: none;">
-                  <div class="form-group">
-                    <label for="cont-tratamiento-dbca-input">Tratamiento:</label>
-                    <input type="text" id="cont-tratamiento-dbca-input" placeholder="Ej. T1, Testigo, Dosis A" />
-                  </div>
-
-                  <div class="form-group">
-                    <label for="cont-bloque-input">Bloque:</label>
-                    <input type="text" id="cont-bloque-input" placeholder="Ej. B1, Bloque I, 1" />
-                  </div>
-                </div>
-
-                <!-- Medición + Guardar -->
-                <div class="form-group">
-                  <label for="cont-medicion-input">Medición:</label>
-                  <div class="enlace-action-row">
-                    <input type="text" id="cont-medicion-input" placeholder="Ingrese el valor medido" required />
-
-                    <button type="submit" id="btn-cont-guardar-registro" class="icon-action-btn" data-tooltip="Guardar registro">
-                      <svg viewBox="0 0 24 24" fill="currentColor">
-                        <path fill-rule="evenodd" clip-rule="evenodd" d="M6 3h13a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6l3-3zm1 2v5h9V5H7zm2 1.2h1.5v2.6H9V6.2zM12 12.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zm-.8 2.7h1.6v1.6h-1.6v-1.6z"/>
-                      </svg>
-                    </button>
-                  </div>
-                </div>
-              </form>
-
-              <div id="cont-sheets-status" class="status-message" style="margin-top: 15px;"></div>
-            </div>
-          </div>
-
-        </div>
-      </section>
-
-      <!-- =========================================
-8. VISTA DE TARPUY (4TA PESTAÑA: 'traits' + 'fb')
-           ========================================= -->
-      <section id="section-tarpuy" class="main-section">
-        <div class="work-grid">
-
-          <!-- BLOQUE 1: SINCRONIZAR LIBRO TARPUY Y VISUALIZAR MATRIZ 'fb' -->
-          <div class="container work-card">
-            <button type="button" class="work-card-header" aria-expanded="true">
-              <span class="work-card-title">1. Sincronizar Libro TARPUY (traits y fb)</span>
-              <svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="6 9 12 15 18 9"></polyline>
-              </svg>
-            </button>
-
-            <div class="work-card-body">
-              <div class="form-group">
-                <label for="tarpuy-sheet-url">URL del Libro TARPUY (Google Sheets):</label>
-                <div class="enlace-action-row">
-                  <input type="url" id="tarpuy-sheet-url" placeholder="https://docs.google.com/spreadsheets/d/..." required />
-
-                  <!-- Sincronizar libro TARPUY -->
-                  <button type="button" id="btn-tarpuy-sincronizar" class="icon-action-btn" data-tooltip="Sincronizar TARPUY">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M17.5 19H7a5 5 0 0 1-.5-9.97A6.5 6.5 0 0 1 19.2 10.5 4.25 4.25 0 0 1 17.5 19Z"></path>
-                      <path d="M9.5 13.5a2.8 2.8 0 0 1 4.8-1l.7.7"></path>
-                      <polyline points="15.3 11.2 15.3 13.5 13 13.5"></polyline>
-                      <path d="M14.5 15.5a2.8 2.8 0 0 1-4.8 1l-.7-.7"></path>
-                      <polyline points="8.7 17.8 8.7 15.5 11 15.5"></polyline>
-                    </svg>
-                  </button>
-
-                  <!-- Abrir hoja en pestaña nueva -->
-                  <button type="button" id="btn-tarpuy-abrir-enlace" class="icon-action-btn" data-tooltip="Abrir en Sheets">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M13 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"></path>
-                      <path d="M9 15c1.5-4.5 5-6.5 11-6.5"></path>
-                      <polyline points="16 4.5 20.5 8.5 16 12.5"></polyline>
-                    </svg>
-                  </button>
                 </div>
               </div>
 
-              <!-- Visualización de la Matriz 'fb' -->
-              <div class="form-group" style="margin-bottom: 0;">
-                <div class="matriz-header-bar">
-                  <label style="margin-bottom: 0;">Vista Previa de Matriz (fb):</label>
-                  <span id="tarpuy-vars-badge" class="diseno-pill">Hoja: fb</span>
+              <div class="field-2">
+                <div>
+                  <label for="cont-tratamiento-input" class="label">Tratamiento</label>
+                  <input type="text" id="cont-tratamiento-input" placeholder="T1, Testigo…" required>
                 </div>
-                <div id="tarpuy-matriz-wrapper" class="matriz-table-wrapper">
-                  <p class="matriz-placeholder">Sincroniza el libro de TARPUY para cargar los encabezados y la matriz de <strong>fb</strong>.</p>
+                <div id="cont-campo-rep">
+                  <label for="cont-repeticion-input" class="label">Repetición</label>
+                  <input type="number" id="cont-repeticion-input" min="1" value="1" inputmode="numeric">
+                </div>
+                <div id="cont-campo-bloque" hidden>
+                  <label for="cont-bloque-input" class="label">Bloque</label>
+                  <input type="text" id="cont-bloque-input" placeholder="B1, I…">
                 </div>
               </div>
 
-              <div id="tarpuy-sync-status" class="status-message"></div>
+              <label for="cont-medicion-input" class="label">Medición</label>
+              <input type="text" id="cont-medicion-input" class="big-input" placeholder="Valor" inputmode="decimal" required>
+
+              <button type="submit" id="btn-cont-guardar-registro" class="btn primary lg block"><svg><use href="#i-check"/></svg>Guardar medición</button>
+              <div id="cont-sheets-status" class="status"></div>
+            </form>
+
+            <div class="card matrix-card">
+              <div class="card-head"><h3>Matriz <small>registro</small></h3></div>
+              <div id="cont-matriz-wrapper" class="table-wrap">
+                <p class="placeholder">Sincroniza el libro para ver la matriz.</p>
+              </div>
             </div>
           </div>
+        </section>
 
-          <!-- BLOQUE 2: LLENAR MATRIZ 'fb' CON QR Y VARIABLES DE 'traits' -->
-          <div class="container work-card">
-            <button type="button" class="work-card-header" aria-expanded="true">
-              <span class="work-card-title">2. Lector QR y Llenado en Matriz (fb)</span>
-              <svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="6 9 12 15 18 9"></polyline>
-              </svg>
-            </button>
-
-            <div class="work-card-body">
-              <form id="tarpuy-evaluation-form">
-                <!-- Columna identificadora en 'fb' (selecciona la 1ra columna por defecto) -->
-                <div class="form-group">
-                  <label for="tarpuy-col-clave-select">Columna Identificadora en fb (para QR):</label>
-                  <select id="tarpuy-col-clave-select" required>
-                    <option value="0">- Sincroniza el libro para cargar columnas -</option>
-                  </select>
-                </div>
-
-                <!-- Lector QR -->
-                <div class="form-group">
-                  <label for="tarpuy-qr-valor">Lector QR (Código de Unidad en fb):</label>
-                  <div class="enlace-action-row">
-                    <input type="text" id="tarpuy-qr-valor" placeholder="Escanea el QR o ingresa el identificador..." required />
-
-                    <button type="button" id="btn-tarpuy-activar-qr" class="icon-action-btn" data-tooltip="Escanear QR">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="3" y="3" width="7" height="7"></rect>
-                        <rect x="14" y="3" width="7" height="7"></rect>
-                        <rect x="3" y="14" width="7" height="7"></rect>
-                        <line x1="14" y1="14" x2="14" y2="14.01"></line>
-                        <line x1="18" y1="14" x2="21" y2="14"></line>
-                        <line x1="14" y1="18" x2="17" y2="18"></line>
-                        <line x1="21" y1="18" x2="21" y2="21"></line>
-                        <line x1="17" y1="21" x2="21" y2="21"></line>
-                      </svg>
-                    </button>
-                  </div>
-                  <div id="tarpuy-qr-reader" style="width: 100%; max-width: 420px; margin: 12px auto 0 auto;"></div>
-                </div>
-
-                <!-- Variable generada desde 'traits' (Col A + B_C_D) -->
-                <div class="form-group">
-                  <label for="tarpuy-variable-select">Variable (traits &rarr; fb):</label>
-                  <select id="tarpuy-variable-select" required>
-                    <option value="">- Sincroniza el libro primero -</option>
-                  </select>
-                </div>
-
-                <!-- Medición + Guardar en 'fb' -->
-                <div class="form-group">
-                  <label for="tarpuy-medicion-input">Medición:</label>
-                  <div class="enlace-action-row">
-                    <input type="text" id="tarpuy-medicion-input" placeholder="Ingrese el valor medido" required />
-
-                    <button type="submit" id="btn-tarpuy-guardar-registro" class="icon-action-btn" data-tooltip="Guardar en fb">
-                      <svg viewBox="0 0 24 24" fill="currentColor">
-                        <path fill-rule="evenodd" clip-rule="evenodd" d="M6 3h13a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6l3-3zm1 2v5h9V5H7zm2 1.2h1.5v2.6H9V6.2zM12 12.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zm-.8 2.7h1.6v1.6h-1.6v-1.6z"/>
-                      </svg>
-                    </button>
-                  </div>
-                </div>
-              </form>
-
-              <div id="tarpuy-sheets-status" class="status-message" style="margin-top: 15px;"></div>
+        <!-- ================================ TARPUY ================================ -->
+        <section id="section-tarpuy" class="section" data-title="TARPUY">
+          <!-- Conexión del libro -->
+          <div class="card book-bar" id="tp-setup">
+            <label for="tarpuy-sheet-url" class="label">Libro TARPUY (Google Sheets)</label>
+            <div class="row">
+              <input type="url" id="tarpuy-sheet-url" placeholder="https://docs.google.com/spreadsheets/d/…">
+              <button type="button" id="btn-tarpuy-sincronizar" class="icon-btn primary" title="Sincronizar"><svg><use href="#i-sync"/></svg></button>
+              <button type="button" id="btn-tarpuy-abrir-enlace" class="icon-btn" title="Abrir en Sheets"><svg><use href="#i-open"/></svg></button>
+              <button type="button" id="btn-tarpuy-ajustes" class="icon-btn" title="Ajustes" aria-expanded="false"><svg><use href="#i-gear"/></svg></button>
             </div>
+            <div id="tp-ajustes" class="ajustes" hidden>
+              <div>
+                <label for="tarpuy-col-clave-select" class="label">Columna identificadora (QR)</label>
+                <select id="tarpuy-col-clave-select"><option value="0">—</option></select>
+              </div>
+              <label class="switch"><input type="checkbox" id="tp-auto-avance" checked><span>Avanzar automáticamente a la siguiente muestra / parcela</span></label>
+              <label class="switch"><input type="checkbox" id="tp-solo-pendientes"><span>Saltar parcelas ya completas para esta variable</span></label>
+            </div>
+            <div id="tarpuy-sync-status" class="status"></div>
           </div>
 
-        </div>
-      </section>
+          <div id="tp-empty" class="empty">
+            <svg><use href="#i-leaf"/></svg>
+            <p>Pega el enlace del libro de TARPUY y sincroniza para empezar a evaluar.</p>
+          </div>
 
-    </main>
+          <!-- Colector tipo Field Book -->
+          <div id="tp-workspace" class="fb-layout" hidden>
+
+            <!-- Lista de parcelas (tablet / laptop) -->
+            <aside class="card fb-plots">
+              <div class="card-head"><h3>Parcelas</h3><span id="tp-plots-count" class="pill"></span></div>
+              <input type="search" id="tp-plot-search" placeholder="Buscar parcela…">
+              <ol id="tp-plot-list" class="plot-list"></ol>
+            </aside>
+
+            <!-- Colector -->
+            <div class="fb-collector">
+              <!-- Parcela actual -->
+              <div class="card plot-card">
+                <button type="button" class="nav-arrow" id="tp-prev-plot" title="Parcela anterior"><svg><use href="#i-left"/></svg></button>
+                <div class="plot-info">
+                  <div class="plot-id" id="tp-plot-id">—</div>
+                  <div class="plot-meta" id="tp-plot-meta"></div>
+                </div>
+                <button type="button" class="nav-arrow" id="tp-next-plot" title="Parcela siguiente"><svg><use href="#i-right"/></svg></button>
+                <button type="button" class="scan-fab" id="btn-tarpuy-activar-qr" title="Escanear QR de parcela"><svg><use href="#i-qr"/></svg><span>Escanear</span></button>
+              </div>
+
+              <!-- Evaluación (día) + variable -->
+              <div class="card trait-card">
+                <div class="when-tabs" id="tp-when-tabs" role="tablist"></div>
+                <div class="trait-nav">
+                  <button type="button" class="nav-arrow sm" id="tp-prev-trait" title="Variable anterior"><svg><use href="#i-left"/></svg></button>
+                  <div class="trait-info">
+                    <div class="trait-name" id="tp-trait-name">—</div>
+                    <div class="trait-meta" id="tp-trait-meta"></div>
+                  </div>
+                  <button type="button" class="nav-arrow sm" id="tp-next-trait" title="Variable siguiente"><svg><use href="#i-right"/></svg></button>
+                </div>
+                <div class="trait-chips" id="tp-trait-chips"></div>
+              </div>
+
+              <!-- Muestras -->
+              <div class="card samples-card">
+                <div class="card-head"><h3>Muestras</h3><span id="tp-sample-progress" class="pill"></span></div>
+                <div class="samples" id="tp-samples"></div>
+                <div class="entry" id="tp-entry"></div>
+                <div class="btn-row end">
+                  <button type="button" class="btn ghost" id="tp-clear">Borrar muestra</button>
+                  <button type="button" class="btn primary" id="btn-tarpuy-guardar-registro"><svg><use href="#i-check"/></svg>Guardar parcela</button>
+                </div>
+                <div id="tarpuy-sheets-status" class="status"></div>
+              </div>
+            </div>
+
+            <!-- Matriz fb (laptop) -->
+            <aside class="card fb-matrix">
+              <div class="card-head">
+                <h3>Matriz <small>fb</small></h3>
+                <span id="tarpuy-vars-badge" class="pill"></span>
+              </div>
+              <div id="tarpuy-matriz-wrapper" class="table-wrap"></div>
+            </aside>
+          </div>
+        </section>
+
+      </main>
+    </div>
   </div>
 
-  <!-- =========================================
-9. CONTROL DE PESTAÑAS Y EVENTOS
-       ========================================= -->
-  <script>
-    document.addEventListener("DOMContentLoaded", () => {
-      const mainTabBtns = document.querySelectorAll(".main-tab-btn");
-      const mainSections = document.querySelectorAll(".main-section");
+  <!-- ================= Modal lector QR ================= -->
+  <div id="qr-modal" class="qr-modal" hidden role="dialog" aria-modal="true" aria-labelledby="qr-modal-title">
+    <div class="qr-sheet">
+      <div class="qr-head">
+        <h3 id="qr-modal-title">Escanear código QR</h3>
+        <button type="button" id="qr-modal-cancel" class="btn ghost">Cerrar</button>
+      </div>
+      <div id="qr-modal-reader" class="qr-reader"></div>
+      <p id="qr-modal-error" class="qr-error"></p>
+      <form id="qr-modal-manual" class="row">
+        <input type="text" id="qr-modal-input" placeholder="…o escribe el código">
+        <button type="submit" class="icon-btn primary" title="Usar código"><svg><use href="#i-check"/></svg></button>
+      </form>
+    </div>
+  </div>
 
-      function activarSeccionPrincipal(sectionId) {
-        mainTabBtns.forEach(b => {
-          const esActiva = b.dataset.section === sectionId;
-          b.classList.toggle("active", esActiva);
-          if (esActiva) {
-            b.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
-          }
-        });
-        mainSections.forEach(sec => {
-          sec.classList.toggle("active", sec.id === sectionId);
-        });
-      }
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-      mainTabBtns.forEach(btn => {
-        btn.addEventListener("click", () => {
-          activarSeccionPrincipal(btn.dataset.section);
-        });
-      });
-
-      // Control desplegable de todas las tarjetas
-      document.querySelectorAll(".work-card-header").forEach(header => {
-        header.addEventListener("click", () => {
-          const card = header.closest(".work-card");
-          const isCollapsed = card.classList.toggle("collapsed");
-          header.setAttribute("aria-expanded", !isCollapsed);
-        });
-      });
-
-      // Acción del botón Ver Tutorial (Inicio - Tarjeta 2)
-      const btnAbrirTutorialTrabajo = document.getElementById("btn-abrir-tutorial-trabajo");
-      if (btnAbrirTutorialTrabajo) {
-        btnAbrirTutorialTrabajo.addEventListener("click", () => {
-          const urlTutorial = document.getElementById("tutorial-trabajo-url").value.trim();
-          if (!urlTutorial) {
-            alert("Ingresa o pega el enlace del video tutorial primero.");
-            return;
-          }
-          window.open(urlTutorial, "_blank", "noopener,noreferrer");
-        });
-      }
-
-      // Acción del botón Compartir (Pestaña Trabajo)
-      const btnCompartir = document.getElementById("btn-compartir-enlace");
-      if (btnCompartir) {
-        btnCompartir.addEventListener("click", async () => {
-          const enlace = document.getElementById("nuevo-enlace").value.trim();
-          if (!enlace) {
-            alert("Primero crea o genera una hoja de trabajo para compartir su enlace.");
-            return;
-          }
-          if (navigator.share) {
-            try {
-              await navigator.share({ title: "Hoja de Trabajo - Panpa", url: enlace });
-            } catch (e) {}
-          } else {
-            navigator.clipboard.writeText(enlace);
-            alert("Enlace copiado al portapapeles para compartir.");
-          }
-        });
-      }
-
-      // Acción del botón Abrir en nueva pestaña (Pestaña Trabajo)
-      const btnAbrirEnlace = document.getElementById("btn-abrir-enlace");
-      if (btnAbrirEnlace) {
-        btnAbrirEnlace.addEventListener("click", () => {
-          const enlace = document.getElementById("nuevo-enlace").value.trim();
-          if (!enlace) {
-            alert("Primero crea o genera una hoja de trabajo para abrirla.");
-            return;
-          }
-          window.open(enlace, "_blank", "noopener,noreferrer");
-        });
-      }
-
-      // Lector QR (Pestaña Trabajo -> Accesión)
-      const btnActivarQr = document.getElementById("btn-activar-qr");
-      const sheetsStatus = document.getElementById("sheets-status");
-      let html5QrCode = null;
-      let camaraActiva = false;
-
-      if (btnActivarQr) {
-        btnActivarQr.addEventListener("click", async () => {
-          if (camaraActiva && html5QrCode) {
-            await html5QrCode.stop();
-            html5QrCode.clear();
-            camaraActiva = false;
-            btnActivarQr.dataset.tooltip = "Escanear QR";
-            if (sheetsStatus) {
-              sheetsStatus.textContent = "Cámara detenida.";
-              sheetsStatus.className = "status-message info";
-            }
-            return;
-          }
-
-          try {
-            if (!html5QrCode) html5QrCode = new Html5Qrcode("qr-reader");
-            if (sheetsStatus) {
-              sheetsStatus.textContent = "Iniciando cámara...";
-              sheetsStatus.className = "status-message info";
-            }
-
-            await html5QrCode.start(
-              { facingMode: "environment" },
-              { fps: 10, qrbox: { width: 220, height: 220 } },
-              async (decodedText) => {
-                const accesionInput = document.getElementById("accesion-input");
-                if (accesionInput) accesionInput.value = decodedText;
-                if (sheetsStatus) {
-                  sheetsStatus.textContent = "Código QR leído: " + decodedText;
-                  sheetsStatus.className = "status-message success";
-                }
-                await html5QrCode.stop();
-                html5QrCode.clear();
-                camaraActiva = false;
-                btnActivarQr.dataset.tooltip = "Escanear QR";
-              },
-              () => {}
-            );
-
-            camaraActiva = true;
-            btnActivarQr.dataset.tooltip = "Detener cámara";
-            if (sheetsStatus) sheetsStatus.textContent = "";
-          } catch (err) {
-            if (sheetsStatus) {
-              sheetsStatus.textContent = "No se pudo acceder a la cámara. Verifica los permisos o usa HTTPS.";
-              sheetsStatus.className = "status-message error";
-            }
-          }
-        });
-      }
-
-      // Función genérica para dibujar tablas de matriz (usada en Continuar y TARPUY)
-      function renderizarTablaMatriz(wrapperId, matriz, mensajeVacio) {
-        const wrapper = document.getElementById(wrapperId);
-        if (!wrapper) return;
-
-        if (!matriz || matriz.length === 0) {
-          wrapper.innerHTML = `<p class="matriz-placeholder">${mensajeVacio}</p>`;
-          return;
-        }
-
-        let html = '<table class="matriz-table"><thead><tr>';
-        matriz[0].forEach(col => {
-          html += `<th>${col !== "" ? col : "-"}</th>`;
-        });
-        html += '</tr></thead><tbody>';
-
-        if (matriz.length === 1) {
-          html += `<tr><td colspan="${matriz[0].length}" style="text-align:center; color:#777;">Sin filas registradas todavía</td></tr>`;
-        } else {
-          for (let i = 1; i < matriz.length; i++) {
-            html += '<tr>';
-            matriz[0].forEach((_, colIdx) => {
-              const val = matriz[i][colIdx];
-              html += `<td>${val !== undefined && val !== "" ? val : ""}</td>`;
-            });
-            html += '</tr>';
-          }
-        }
-        html += '</tbody></table>';
-        wrapper.innerHTML = html;
-      }
-
-      // =========================================
-      // LÓGICA DE LA 3RA PESTAÑA: CONTINUAR
-      // =========================================
-      const btnContAbrir = document.getElementById("btn-cont-abrir-enlace");
-      if (btnContAbrir) {
-        btnContAbrir.addEventListener("click", () => {
-          const url = document.getElementById("cont-sheet-url").value.trim();
-          if (!url) {
-            alert("Ingresa primero el enlace de Google Sheets.");
-            return;
-          }
-          window.open(url, "_blank", "noopener,noreferrer");
-        });
-      }
-
-      const btnContActivarQr = document.getElementById("btn-cont-activar-qr");
-      const contSheetsStatus = document.getElementById("cont-sheets-status");
-      let contQrScanner = null;
-      let contCamaraActiva = false;
-
-      if (btnContActivarQr) {
-        btnContActivarQr.addEventListener("click", async () => {
-          if (contCamaraActiva && contQrScanner) {
-            await contQrScanner.stop();
-            contQrScanner.clear();
-            contCamaraActiva = false;
-            btnContActivarQr.dataset.tooltip = "Escanear QR";
-            return;
-          }
-
-          try {
-            if (!contQrScanner) contQrScanner = new Html5Qrcode("cont-qr-reader");
-            if (contSheetsStatus) {
-              contSheetsStatus.textContent = "Iniciando cámara...";
-              contSheetsStatus.className = "status-message info";
-            }
-
-            await contQrScanner.start(
-              { facingMode: "environment" },
-              { fps: 10, qrbox: { width: 220, height: 220 } },
-              async (decodedText) => {
-                document.getElementById("cont-qr-accesion").value = decodedText;
-                if (contSheetsStatus) {
-                  contSheetsStatus.textContent = "QR escaneado: " + decodedText;
-                  contSheetsStatus.className = "status-message success";
-                }
-                await contQrScanner.stop();
-                contQrScanner.clear();
-                contCamaraActiva = false;
-                btnContActivarQr.dataset.tooltip = "Escanear QR";
-              },
-              () => {}
-            );
-
-            contCamaraActiva = true;
-            btnContActivarQr.dataset.tooltip = "Detener cámara";
-          } catch (err) {
-            if (contSheetsStatus) {
-              contSheetsStatus.textContent = "No se pudo acceder a la cámara. Verifica permisos o HTTPS.";
-              contSheetsStatus.className = "status-message error";
-            }
-          }
-        });
-      }
-
-      function aplicarDisenoContinuar(diseno, tieneMediciones) {
-        const disenoNorm = (diseno || "DCA").toUpperCase();
-        const selectDiseno = document.getElementById("cont-diseno-select");
-        const badge = document.getElementById("cont-diseno-badge");
-
-        if (selectDiseno) {
-          selectDiseno.value = disenoNorm;
-          selectDiseno.disabled = Boolean(tieneMediciones);
-        }
-
-        if (badge) {
-          badge.textContent = tieneMediciones
-            ? `Diseño: ${disenoNorm} (Definido)`
-            : `Diseño: ${disenoNorm} (Editable)`;
-        }
-
-        const divDca = document.getElementById("cont-campos-dca");
-        const divDbca = document.getElementById("cont-campos-dbca");
-        const repInput = document.getElementById("cont-repeticion-input");
-        const tratDca = document.getElementById("cont-tratamiento-dca-input");
-        const tratDbca = document.getElementById("cont-tratamiento-dbca-input");
-        const bloqDbca = document.getElementById("cont-bloque-input");
-
-        if (disenoNorm === "DBCA") {
-          divDca.style.display = "none";
-          divDbca.style.display = "block";
-          repInput.required = false;
-          tratDca.required = false;
-          tratDbca.required = true;
-          bloqDbca.required = true;
-        } else {
-          divDca.style.display = "block";
-          divDbca.style.display = "none";
-          repInput.required = true;
-          tratDca.required = true;
-          tratDbca.required = false;
-          bloqDbca.required = false;
-        }
-      }
-
-      const contDisenoSelect = document.getElementById("cont-diseno-select");
-      if (contDisenoSelect) {
-        contDisenoSelect.addEventListener("change", (e) => {
-          aplicarDisenoContinuar(e.target.value, false);
-        });
-      }
-
-      async function sincronizarLibroContinuar() {
-        const url = document.getElementById("cont-sheet-url").value.trim();
-        const statusEl = document.getElementById("cont-sync-status");
-
-        if (!url) {
-          statusEl.textContent = "Por favor, pega el enlace de Google Sheets.";
-          statusEl.className = "status-message error";
-          return;
-        }
-
-        statusEl.textContent = "Sincronizando libro y cargando matriz...";
-        statusEl.className = "status-message info";
-
-        try {
-          const data = await fetchLibroEstadoContinuar(url);
-
-          const selectVar = document.getElementById("cont-variable-select");
-          selectVar.innerHTML = '<option value="">-- Selecciona una Variable --</option>';
-          (data.variables || []).forEach(v => {
-            const opt = document.createElement("option");
-            opt.value = v.abreviatura;
-            opt.textContent = `${v.abreviatura} - ${v.nombre}`;
-            selectVar.appendChild(opt);
-          });
-
-          aplicarDisenoContinuar(data.diseno, data.tieneMediciones);
-          renderizarTablaMatriz(
-            "cont-matriz-wrapper",
-            data.matriz,
-            "Variables cargadas. La hoja <strong>registro</strong> se creará automáticamente al guardar la primera medición."
-          );
-
-          statusEl.textContent = "Libro sincronizado correctamente.";
-          statusEl.className = "status-message success";
-        } catch (err) {
-          statusEl.textContent = err.message || "Error al sincronizar el libro.";
-          statusEl.className = "status-message error";
-        }
-      }
-
-      const btnContSincronizar = document.getElementById("btn-cont-sincronizar");
-      if (btnContSincronizar) {
-        btnContSincronizar.addEventListener("click", sincronizarLibroContinuar);
-      }
-
-      const contEvalForm = document.getElementById("cont-evaluation-form");
-      if (contEvalForm) {
-        contEvalForm.addEventListener("submit", async (e) => {
-          e.preventDefault();
-          const url = document.getElementById("cont-sheet-url").value.trim();
-          const accesion = document.getElementById("cont-qr-accesion").value.trim();
-          const diseno = document.getElementById("cont-diseno-select").value;
-          const variable = document.getElementById("cont-variable-select").value;
-          const medicion = document.getElementById("cont-medicion-input").value.trim();
-          const statusEl = document.getElementById("cont-sheets-status");
-
-          if (!url) {
-            statusEl.textContent = "Primero sincroniza el enlace del libro arriba.";
-            statusEl.className = "status-message error";
-            return;
-          }
-
-          statusEl.textContent = "Guardando medición en Google Sheets...";
-          statusEl.className = "status-message info";
-
-          try {
-            const data = await saveRecordToSheets({
-              sheetUrl: url,
-              accesion: accesion,
-              diseno: diseno,
-              variable: variable,
-              medicion: medicion,
-              repeticion: diseno === "DCA" ? document.getElementById("cont-repeticion-input").value : "",
-              tratamiento: diseno === "DCA"
-                ? document.getElementById("cont-tratamiento-dca-input").value.trim()
-                : document.getElementById("cont-tratamiento-dbca-input").value.trim(),
-              bloque: diseno === "DBCA" ? document.getElementById("cont-bloque-input").value.trim() : ""
-            });
-
-            statusEl.textContent = data.message || "Medición guardada correctamente.";
-            statusEl.className = "status-message success";
-            document.getElementById("cont-medicion-input").value = "";
-            await sincronizarLibroContinuar();
-          } catch (err) {
-            statusEl.textContent = err.message || "Error al guardar la medición.";
-            statusEl.className = "status-message error";
-          }
-        });
-      }
-
-      // =========================================
-      // LÓGICA DE LA 4TA PESTAÑA: TARPUY ('traits' + 'fb')
-      // =========================================
-      const btnTarpuyAbrir = document.getElementById("btn-tarpuy-abrir-enlace");
-      if (btnTarpuyAbrir) {
-        btnTarpuyAbrir.addEventListener("click", () => {
-          const url = document.getElementById("tarpuy-sheet-url").value.trim();
-          if (!url) {
-            alert("Ingresa primero el enlace del libro TARPUY.");
-            return;
-          }
-          window.open(url, "_blank", "noopener,noreferrer");
-        });
-      }
-
-      const btnTarpuyActivarQr = document.getElementById("btn-tarpuy-activar-qr");
-      const tarpuySheetsStatus = document.getElementById("tarpuy-sheets-status");
-      let tarpuyQrScanner = null;
-      let tarpuyCamaraActiva = false;
-
-      if (btnTarpuyActivarQr) {
-        btnTarpuyActivarQr.addEventListener("click", async () => {
-          if (tarpuyCamaraActiva && tarpuyQrScanner) {
-            await tarpuyQrScanner.stop();
-            tarpuyQrScanner.clear();
-            tarpuyCamaraActiva = false;
-            btnTarpuyActivarQr.dataset.tooltip = "Escanear QR";
-            return;
-          }
-
-          try {
-            if (!tarpuyQrScanner) tarpuyQrScanner = new Html5Qrcode("tarpuy-qr-reader");
-            if (tarpuySheetsStatus) {
-              tarpuySheetsStatus.textContent = "Iniciando cámara...";
-              tarpuySheetsStatus.className = "status-message info";
-            }
-
-            await tarpuyQrScanner.start(
-              { facingMode: "environment" },
-              { fps: 10, qrbox: { width: 220, height: 220 } },
-              async (decodedText) => {
-                document.getElementById("tarpuy-qr-valor").value = decodedText;
-                if (tarpuySheetsStatus) {
-                  tarpuySheetsStatus.textContent = "QR escaneado: " + decodedText;
-                  tarpuySheetsStatus.className = "status-message success";
-                }
-                await tarpuyQrScanner.stop();
-                tarpuyQrScanner.clear();
-                tarpuyCamaraActiva = false;
-                btnTarpuyActivarQr.dataset.tooltip = "Escanear QR";
-              },
-              () => {}
-            );
-
-            tarpuyCamaraActiva = true;
-            btnTarpuyActivarQr.dataset.tooltip = "Detener cámara";
-          } catch (err) {
-            if (tarpuySheetsStatus) {
-              tarpuySheetsStatus.textContent = "No se pudo acceder a la cámara. Verifica permisos o HTTPS.";
-              tarpuySheetsStatus.className = "status-message error";
-            }
-          }
-        });
-      }
-
-      async function sincronizarLibroTarpuy(mantenerColumnaSeleccionada = false) {
-        const url = document.getElementById("tarpuy-sheet-url").value.trim();
-        const statusEl = document.getElementById("tarpuy-sync-status");
-
-        if (!url) {
-          statusEl.textContent = "Por favor, pega el enlace del libro de TARPUY.";
-          statusEl.className = "status-message error";
-          return;
-        }
-
-        statusEl.textContent = "Sincronizando 'traits' y matriz 'fb'...";
-        statusEl.className = "status-message info";
-
-        try {
-          const data = await fetchTarpuyEstado(url);
-
-          // 1. Poblar variables desde 'traits' (Col A + B_C_D)
-          const selectVar = document.getElementById("tarpuy-variable-select");
-          const varPrevia = selectVar.value;
-          selectVar.innerHTML = '<option value="">-- Selecciona una Variable (traits) --</option>';
-          (data.variables || []).forEach(v => {
-            const opt = document.createElement("option");
-            opt.value = v.codigo;
-            opt.textContent = `${v.codigo} - ${v.nombre}`;
-            selectVar.appendChild(opt);
-          });
-          if (mantenerColumnaSeleccionada && varPrevia) {
-            selectVar.value = varPrevia;
-          }
-
-          // 2. Poblar encabezados de 'fb' y seleccionar la 1ra columna por defecto (index 0)
-          // 2. Poblar encabezados de la hoja 'fb' y seleccionar automáticamente 'qrcode'
-          const selectColClave = document.getElementById("tarpuy-col-clave-select");
-          const colPrevia = selectColClave.value;
-          const idxDefecto = (typeof data.colQrcodeIndex === "number") ? data.colQrcodeIndex : 0;
-
-          selectColClave.innerHTML = "";
-          (data.encabezados || []).forEach((col) => {
-            const opt = document.createElement("option");
-            opt.value = col.index;
-            opt.textContent = `Col ${col.index + 1}: ${col.nombre}`;
-            if (col.index === idxDefecto) opt.selected = true; // Selecciona 'qrcode' por defecto
-            selectColClave.appendChild(opt);
-          });
-          if (mantenerColumnaSeleccionada && colPrevia !== "") {
-            selectColClave.value = colPrevia;
-          }
-
-          // 3. Actualizar badge y renderizar la matriz 'fb'
-          const badge = document.getElementById("tarpuy-vars-badge");
-          if (badge) badge.textContent = `traits: ${(data.variables || []).length} vars`;
-
-          renderizarTablaMatriz(
-            "tarpuy-matriz-wrapper",
-            data.matriz,
-            "La hoja <strong>fb</strong> está vacía."
-          );
-
-          statusEl.textContent = "Libro TARPUY sincronizado correctamente.";
-          statusEl.className = "status-message success";
-        } catch (err) {
-          statusEl.textContent = err.message || "Error al sincronizar el libro de TARPUY.";
-          statusEl.className = "status-message error";
-        }
-      }
-
-      const btnTarpuySincronizar = document.getElementById("btn-tarpuy-sincronizar");
-      if (btnTarpuySincronizar) {
-        btnTarpuySincronizar.addEventListener("click", () => sincronizarLibroTarpuy(false));
-      }
-
-      const tarpuyEvalForm = document.getElementById("tarpuy-evaluation-form");
-      if (tarpuyEvalForm) {
-        tarpuyEvalForm.addEventListener("submit", async (e) => {
-          e.preventDefault();
-          const url = document.getElementById("tarpuy-sheet-url").value.trim();
-          const colClaveIndex = document.getElementById("tarpuy-col-clave-select").value;
-          const valorQr = document.getElementById("tarpuy-qr-valor").value.trim();
-          const variable = document.getElementById("tarpuy-variable-select").value;
-          const medicion = document.getElementById("tarpuy-medicion-input").value.trim();
-          const statusEl = document.getElementById("tarpuy-sheets-status");
-
-          if (!url) {
-            statusEl.textContent = "Primero sincroniza el enlace del libro de TARPUY arriba.";
-            statusEl.className = "status-message error";
-            return;
-          }
-
-          statusEl.textContent = "Guardando medición en hoja 'fb'...";
-          statusEl.className = "status-message info";
-
-          try {
-            const data = await saveRecordToTarpuy({
-              sheetUrl: url,
-              colClaveIndex: colClaveIndex,
-              valorQr: valorQr,
-              variable: variable,
-              medicion: medicion
-            });
-
-            statusEl.textContent = data.message || "Medición guardada en 'fb'.";
-            statusEl.className = "status-message success";
-            document.getElementById("tarpuy-medicion-input").value = "";
-            await sincronizarLibroTarpuy(true);
-          } catch (err) {
-            statusEl.textContent = err.message || "Error al guardar en 'fb'.";
-            statusEl.className = "status-message error";
-          }
-        });
-      }
-    });
-  </script>
-
-  <!-- =========================================
-10. SCRIPTS DE APLICACIÓN
-       ========================================= -->
-  <script src="js/sheets.js?v=12"></script>
-  <script src="js/qrScanner.js"></script>
-  <script src="js/main.js?v=3"></script>
+  <script src="js/sheets.js?v=20"></script>
+  <script src="js/qrScanner.js?v=20"></script>
+  <script src="js/main.js?v=20"></script>
+  <script src="js/tarpuy.js?v=20"></script>
 </body>
-
 </html>

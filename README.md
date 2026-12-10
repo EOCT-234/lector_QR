@@ -16,11 +16,22 @@ Puedes probar la aplicación en vivo desde el siguiente enlace:
 ## Estructura del Proyecto
 
 ```text
-mi-proyecto-web/
-├── index.html        # Interfaz de usuario (Estructura HTML)
-├── style.css         # Estilos y diseño visual (CSS)
-├── README.md         # Documentación del proyecto
+lector_QR/
+├── index.html        # Shell de la app (Inicio · Trabajo · Continuar · TARPUY)
+├── style.css         # Diseño responsivo: celular (barra inferior), tablet (riel), laptop (3 columnas)
+├── Codigo.gs         # Backend Google Apps Script (copiar al proyecto de Apps Script y redesplegar)
+├── logos/            # Logos institucionales
 └── js/
-    ├── main.js       # Coordinador principal de la app
-    ├── qrScanner.js  # Lógica del lector de código QR
-    └── sheets.js     # Envío de datos a Google Sheets
+    ├── sheets.js     # API Apps Script (JSONP/POST) + cola offline
+    ├── qrScanner.js  # Lector QR compartido (modal a pantalla completa)
+    ├── main.js       # Navegación, Trabajo y Continuar
+    └── tarpuy.js     # Colector estilo Field Book para libros TARPUY (traits + fb)
+```
+
+## TARPUY (Field Book)
+- Lee `traits` ({trait}, {when}, {samples}, {format}, categories) e ignora las filas de ejemplo "X".
+- Cada muestra se escribe en su columna exacta de `fb` (`AP_45_1 … AP_45_5`).
+- Navegación: Parcela (◀ ▶ o QR) → Evaluación (Día) → Variable → Muestra.
+- Entrada según formato: teclado numérico, contador, categorías, sí/no, fecha, texto, foto (Drive) y GPS.
+- Sin señal: los registros se guardan en el dispositivo y se envían al reconectar.
+- Teclado (laptop): dígitos + Enter, ←/→ parcela, ↑/↓ variable.

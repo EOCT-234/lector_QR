@@ -1,79 +1,68 @@
-let html5QrCode = null;
+/* =========================================================
+   PANPA · Lector QR compartido (pantalla completa)
+   Uso:  const texto = await QR.scan("Escanea la parcela");
+   Devuelve null si el usuario cancela.
+   ========================================================= */
+const QR = (() => {
+  let scanner = null;
+  let resolver = null;
 
-/**
- * Inicializa y arranca la cámara dentro del contenedor #qr-reader
- */
-async function startQRScanner() {
-  const qrReaderDiv = document.getElementById("qr-reader");
-  const qrStatus = document.getElementById("qr-status");
-  const qrResultInput = document.getElementById("qr-result");
+  const $ = (id) => document.getElementById(id);
 
-  if (!qrReaderDiv) return;
-
-  // Si ya hay un escáner activo, lo detenemos antes de iniciar uno nuevo
-  await stopQRScanner();
-
-  try {
-    if (qrStatus) {
-      qrStatus.textContent = "Solicitando acceso a la cámara...";
-      qrStatus.className = "status-message info";
+  async function detener() {
+    if (scanner) {
+      try { if (scanner.isScanning) await scanner.stop(); scanner.clear(); } catch (e) { /* noop */ }
     }
+    $("qr-modal").hidden = true;
+    document.body.classList.remove("modal-open");
+  }
 
-    html5QrCode = new Html5Qrcode("qr-reader");
+  async function terminar(valor) {
+    await detener();
+    if (resolver) { resolver(valor); resolver = null; }
+  }
 
-    const config = {
-      fps: 10,
-      qrbox: { width: 250, height: 250 }
-    };
+  async function scan(titulo = "Escanear código QR") {
+    if (resolver) await terminar(null);
+    $("qr-modal-title").textContent = titulo;
+    $("qr-modal-error").textContent = "";
+    $("qr-modal").hidden = false;
+    document.body.classList.add("modal-open");
 
-    await html5QrCode.start(
-      { facingMode: "environment" }, // Prioriza la cámara trasera en dispositivos móviles
-      config,
-      (decodedText) => {
-        // Al detectar un código QR exitosamente
-        if (qrResultInput) {
-          qrResultInput.value = decodedText;
-        }
-
-        // Transfiere automáticamente la accesión leída al formulario de Google Sheets
-        const accesionInput = document.getElementById("accesion-input");
-        if (accesionInput) {
-          accesionInput.value = decodedText;
-        }
-
-        if (qrStatus) {
-          qrStatus.textContent = `¡QR Escaneado!: ${decodedText}`;
-          qrStatus.className = "status-message success";
-        }
-      },
-      (errorMessage) => {
-        // Ignorar errores de escaneo cuadro a cuadro cuando no se detecta QR
+    return new Promise(async (resolve) => {
+      resolver = resolve;
+      try {
+        if (typeof Html5Qrcode === "undefined") throw new Error("lib");
+        if (!scanner) scanner = new Html5Qrcode("qr-modal-reader");
+        const lado = Math.min(260, Math.floor(Math.min(window.innerWidth, window.innerHeight) * 0.6));
+        await scanner.start(
+          { facingMode: "environment" },
+          { fps: 12, qrbox: { width: lado, height: lado } },
+          (texto) => {
+            if (navigator.vibrate) navigator.vibrate(60);
+            terminar(texto.trim());
+          },
+          () => {}
+        );
+      } catch (err) {
+        $("qr-modal-error").textContent =
+          "No se pudo abrir la cámara. Revisa los permisos del navegador (se requiere HTTPS) o escribe el código manualmente.";
       }
-    );
-
-    if (qrStatus) {
-      qrStatus.textContent = "Cámara activa. Apunta al código QR.";
-      qrStatus.className = "status-message success";
-    }
-
-  } catch (err) {
-    if (qrStatus) {
-      qrStatus.textContent = "Error al activar la cámara: " + err;
-      qrStatus.className = "status-message error";
-    }
+    });
   }
-}
 
-/**
- * Apaga la cámara para liberar recursos al cambiar de pestaña
- */
-async function stopQRScanner() {
-  if (html5QrCode && html5QrCode.isScanning) {
-    try {
-      await html5QrCode.stop();
-      html5QrCode.clear();
-    } catch (e) {
-      console.error("Error al detener el escáner QR:", e);
-    }
-  }
-}
+  document.addEventListener("DOMContentLoaded", () => {
+    $("qr-modal-cancel").addEventListener("click", () => terminar(null));
+    $("qr-modal-manual").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const v = $("qr-modal-input").value.trim();
+      $("qr-modal-input").value = "";
+      if (v) terminar(v);
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !$("qr-modal").hidden) terminar(null);
+    });
+  });
+
+  return { scan, cancel: () => terminar(null) };
+})();
